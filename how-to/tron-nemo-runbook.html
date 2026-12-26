@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Verify every host fact against ~/dev/infra/HOSTS.md before use." name="description" />
+
+    <title>tron / nemo runbook &#8212; hopcap 0.1.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/app.min.css?v=081d7bdb" />
+    <link rel="stylesheet" type="text/css" href="../_static/mermaid.css?v=dac09d8f" />
+    <script async="async" src="../_static/app.umd.js?v=6d6e615b"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Run on the ADRV9361-Z7035 (lablp)" href="adrv9361-lablp.html" />
+    <link rel="prev" title="Reproduce the hardware results" href="reproduce-hardware-results.html" />
+   
+  
+  
+  
+  <meta name="repository" content="hopcap">
+  <meta name="version" content="">
+  
+    <meta name="page_source_suffix" content=".md">
+  
+  
+  
+
+
+<style>
+  body {
+    
+  }
+
+  body.dark {
+    
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not(.light) {
+      
+    }
+  }
+</style>
+  </head>
+  
+    <body>
+  
+  <input type="checkbox" id="input-show-toc">
+  <input type="checkbox" id="input-show-localtoc">
+  <input type="checkbox" id="input-show-repotoc">
+
+  
+  <div class="search-area">
+    <form action="" method="get">
+      <input type="text" name="q" aria-labelledby="search-documentation" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="search" placeholder="Search"/>
+      <button class="icon"></button>
+    </form>
+  </div>
+  
+
+  <header>
+    <div id="left">
+      <label id="show-sidebar" class="icon" for="input-show-toc" title="Show/hide index"></label>
+    </div>
+    <div id="right">
+      <span>
+        <a id="logo-org" href="https://developer.analog.com/" aria-label="Analog Devices Inc. landing page"></a>
+        <div class="vertical-divider"></div>
+        
+        <label id="show-repotoc" for="input-show-repotoc" title="Show/hide docs">Documentation</label>
+        
+        <a id="logo" href="../index.html">
+          <div>hopcap</div>
+        </a>
+      </span>
+      <span class="reverse">
+        <label id="show-localtoc" class="icon" for="input-show-localtoc" title="Show/hide contents"></label>
+      </span>
+    </div>
+  </header>
+
+
+  <div class="repotoc-tree overlay">
+    <root/>
+
+  </div>
+    <div class="localtoc">
+      <div class="tocwrapper">
+        <div class="header localtoc-header">
+          <a id="scroll-up" href="#top-anchor" title="Back to top"></a>
+        </div>
+        <nav>
+          <ul>
+<li><a class="reference internal" href="#">tron / nemo runbook</a></li>
+</ul>
+
+        </nav>
+      </div>
+    </div>
+
+  
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+    <a id="no-logo" href="../index.html">
+      hopcap
+    </a><input id="input-switch-toc" type="checkbox">
+<label id="show-repotoc" for="input-switch-toc">
+All content
+</label>
+<label id="show-toc" for="input-switch-toc">
+Content on this topic
+</label>
+<div class="repotoc-tree">
+  <root/>
+
+</div>
+<div class="toc-tree">
+  <p class="caption" role="heading">
+  <span class="caption-text">The example</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../example.html">The example: hard-timed FHM hop, settled and gated capture, hop frequency in Context</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Tutorials</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/dry-run.html">Compile a plan offline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/first-hardware-run.html">First hardware run</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">How-to</span>
+</p>
+
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="build.html">Build the bitstream and boot set</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reproduce-hardware-results.html">Reproduce the hardware results</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">tron / nemo runbook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="adrv9361-lablp.html">Run on the ADRV9361-Z7035 (lablp)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="decode-and-replay.html">Decode a spool again</a></li>
+<li class="toctree-l1"><a class="reference internal" href="measure-settle.html">Measure the Talise hop settle time</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reference</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/hopctrl-registers.html"><code class="docutils literal notranslate"><span class="pre">vrt49_fhm_hop_ctrl</span></code> registers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/manifest-schema.html"><code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> (hopcap-manifest/v1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/requirements-traceability.html">DataX radar-tracking requirements this example exercises</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Explanation</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/fhm-pipeline.html">The Talise FHM pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/pps.html">Tick’s 1PPS: external with a Corundum fallback</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/loss-accounting.html">Loss accounting</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reports</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><input class="toctree-collapse" type="checkbox" name="toctree-collapse-1" id="toctree-collapse-1"/><div class="collapse"><a class="reference internal" href="../reports/index.html">Reports</a><label for="toctree-collapse-1"><div class="icon"></div></label></div><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-10-23-tron-first-run.html">tron first composite run — 2026-10-23</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-10-25-tron-vrt-timestamps.html">Real VRT timestamps on tron — 2026-10-25</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-11-26-lablp-hop-timing.html">ADRV9361-Z7035 hops land on their Tick timestamps — 2026-11-26</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-11-30-lablp-vrt-timestamps.html">ADRV9361-Z7035 VRT timestamps are sample-exact in every gated window — 2026-11-30</a></li>
+</ul>
+</li>
+</ul>
+
+
+</div>
+        </div>
+      </div>
+
+  <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper" id="top-anchor">
+          <div class="body-header">
+  <nav class="breadcrumb empty"><ol></ol></nav>
+</div>
+          <div class="body" role="main">
+            
+  <section id="tron-nemo-runbook">
+<span id="tron--nemo-runbook"></span><h1>tron / nemo runbook<a class="headerlink" href="#tron-nemo-runbook" title="Link to this heading"></a></h1>
+<p>Verify every host fact against <code class="docutils literal notranslate"><span class="pre">~/dev/infra/HOSTS.md</span></code> before use.</p>
+<ul class="simple">
+<li><p><strong>Board</strong>: ADRV9009-ZU11EG on ADRV2CRR-FMC, labgrid place <code class="docutils literal notranslate"><span class="pre">tron</span></code>, coordinator
+<code class="docutils literal notranslate"><span class="pre">10.0.0.41:20408</span></code>. Two boot paths through <code class="docutils literal notranslate"><span class="pre">scripts/run-tron-hopcap.sh</span></code>, chosen by <code class="docutils literal notranslate"><span class="pre">--boot</span></code>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">--boot</span> <span class="pre">auto</span></code> (default) follows the place’s <code class="docutils literal notranslate"><span class="pre">boot-mode</span></code> tag (<code class="docutils literal notranslate"><span class="pre">jtag</span></code>|<code class="docutils literal notranslate"><span class="pre">sd</span></code>), the lab’s record of
+how the boot-mode switches are set; with no <code class="docutils literal notranslate"><span class="pre">boot-mode</span></code> tag, jtag is assumed and the run says
+so. Any other value, or a place labgrid can’t describe, stops the run before anything is staged;
+pass <code class="docutils literal notranslate"><span class="pre">--boot</span></code> explicitly then. An explicit <code class="docutils literal notranslate"><span class="pre">--boot</span></code> wins over the tag, with a warning when they
+disagree. The chosen mode and why (<code class="docutils literal notranslate"><span class="pre">mode_source</span></code>) land in <code class="docutils literal notranslate"><span class="pre">board-session.json</span></code>. Whoever moves
+the switches changes the tag (<code class="docutils literal notranslate"><span class="pre">labgrid-client</span> <span class="pre">-p</span> <span class="pre">tron</span> <span class="pre">set-tags</span> <span class="pre">boot-mode=sd</span></code>).
+<code class="docutils literal notranslate"><span class="pre">PYTHONPATH=src</span> <span class="pre">python3</span> <span class="pre">-m</span> <span class="pre">hopcap.lab.preflight</span> <span class="pre">--boot-mode</span></code> prints what auto would pick.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">boot-strategy</span></code> is not the strap record. adi-lg renders <code class="docutils literal notranslate"><span class="pre">LG_ENV</span></code> from it, and hopcap drives
+both paths through <code class="docutils literal notranslate"><span class="pre">BootZynqMPJTAG</span></code>, so it stays <code class="docutils literal notranslate"><span class="pre">BootZynqMPJTAG</span></code> whichever way tron is
+strapped (it already was while tron was SD-strapped, 2026-10-20..25). Any other value stops the run.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">jtag</span></code> (tron’s setup since 2026-10-25): the PL bitstream and
+<code class="docutils literal notranslate"><span class="pre">psu_init.tcl</span></code> come from the XSA of the build under test (<code class="docutils literal notranslate"><span class="pre">--xsa</span> <span class="pre">FILE</span></code>, default
+<code class="docutils literal notranslate"><span class="pre">system_top.xsa</span></code> in the artifact set) and load over JTAG (<code class="docutils literal notranslate"><span class="pre">BootZynqMPJTAG</span></code>,
+<code class="docutils literal notranslate"><span class="pre">LG_FORCE_LOCAL_XSDB=1</span></code> on tron); the kernel/DTB are staged beside the stock files as
+<code class="docutils literal notranslate"><span class="pre">Image.vrt49.test</span></code>/<code class="docutils literal notranslate"><span class="pre">system.vrt49.dtb</span></code>. This is vrt49’s Corundum CI path. tron moved to it when
+an SD-strapped power-on printed nothing for 300 s while vrt49’s JTAG boot of the same board passed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sd</span></code> (an SD-strapped board, <code class="docutils literal notranslate"><span class="pre">boot-mode=sd</span></code>): the SD card’s <code class="docutils literal notranslate"><span class="pre">BOOT.BIN</span></code>/<code class="docutils literal notranslate"><span class="pre">Image</span></code>/<code class="docutils literal notranslate"><span class="pre">system.dtb</span></code>
+are replaced and the board power-cycles into them, then the stock trio is restored. The files
+are staged from the running Linux, so the SD mux is not needed.</p></li>
+</ul>
+</li>
+<li><p><strong>Link</strong> (the artifacts and the run must name the same port, <code class="docutils literal notranslate"><span class="pre">--port</span></code> / <code class="docutils literal notranslate"><span class="pre">VRT49_PHYSICAL_PORT</span></code>):</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">sfp</span></code> (default, cabled since 2026-11-05): tron SFP+ cage ↔ nemo 82599 <code class="docutils literal notranslate"><span class="pre">enp2s0</span></code> (ixgbe, MAC
+<code class="docutils literal notranslate"><span class="pre">6c:92:bf:5b:38:b9</span></code>, <code class="docutils literal notranslate"><span class="pre">192.0.2.2/24</span></code>, NM profile <code class="docutils literal notranslate"><span class="pre">vrt49-sfp</span></code>) over an SFP-H10GB-CU3M passive DAC.
+GT reference AD9545 Q1A at 156.25 MHz. First hopcap 4/4 on it: hw-test run 42072932538.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">qsfp</span></code>: tron QSFP cage lane 0 ↔ nemo XL710 <code class="docutils literal notranslate"><span class="pre">enp4s0f0np0</span></code> (i40e, MAC <code class="docutils literal notranslate"><span class="pre">64:9d:99:6f:a9:6a</span></code>, NM
+profile <code class="docutils literal notranslate"><span class="pre">vrt49-qsfp</span></code>) over a Mellanox MC2210128-003 passive DAC. GT reference AD9545 Q1B at
+156.25 MHz (not HMC7044 channel 10). The XL710 cage now carries mini2’s 4x10G breakout
+(datax_sdk_sdr#25), so this needs the DAC moved back first.</p></li>
+<li><p>FPGA source <code class="docutils literal notranslate"><span class="pre">192.0.2.1:4991</span></code> either way; the hopcap DTB programs the port’s refclk.</p></li>
+</ul>
+</li>
+<li><p><strong>Lock</strong>: <code class="docutils literal notranslate"><span class="pre">/tmp/vrt49-corundum-hardware.lock</span></code> on nemo is shared with vrt49; both launchers hold it.</p></li>
+<li><p><strong>Never reprogram the PL at runtime</strong> (kills JESD204 / RX DMA). Boot-resident images only.</p></li>
+<li><p><strong>Stock-file caveat</strong> (from the 2026-10-21 QSFP report): the SD staging backs up whatever is on
+<code class="docutils literal notranslate"><span class="pre">/boot</span></code> at session start. Keep an independent stock copy of <code class="docutils literal notranslate"><span class="pre">BOOT.BIN</span></code>/<code class="docutils literal notranslate"><span class="pre">Image</span></code>/<code class="docutils literal notranslate"><span class="pre">system.dtb</span></code>.
+JTAG boot never touches the stock trio; it leaves <code class="docutils literal notranslate"><span class="pre">Image.vrt49.test</span></code>/<code class="docutils literal notranslate"><span class="pre">system.vrt49.dtb</span></code> on
+<code class="docutils literal notranslate"><span class="pre">/boot</span></code>, which the next vrt49 or hopcap run re-stages with hash checks.</p></li>
+<li><p><strong>VRT time</strong>: every run arms the framer’s PPS time base before it enables the stream (vrt49’s
+overlay boots it disabled, and disabled means every timestamp is 0). Seconds are host UTC at arm
+(±1 s); the sub-second phase is Corundum’s free-running PTP PPS, not GNSS.</p></li>
+<li><p><strong>Do not upgrade nemo’s <code class="docutils literal notranslate"><span class="pre">venv_WORKING</span></code> labgrid</strong> — it runs the exporter.</p></li>
+<li><p><strong>NIC</strong> (<code class="docutils literal notranslate"><span class="pre">qsfp</span></code>): the XL710 drops a residual 1e-5..3e-4 of datagrams at full rate even when tuned
+(ring 8160, ntuple to a fixed queue, fixed <code class="docutils literal notranslate"><span class="pre">rx-usecs</span></code>). hopcap reports host loss, it does not
+fail on it; FPGA-side drops are hard failures.</p></li>
+</ul>
+<p>Preflight (read-only) from nemo:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>hopcap.lab.preflight
+</pre></div>
+</div>
+<p>A run from nemo (the launcher takes the shared lock itself; do not wrap it in <code class="docutils literal notranslate"><span class="pre">flock</span></code>):</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>scripts/run-tron-hopcap.sh<span class="w"> </span>--artifacts<span class="w"> </span>~/hopcap-artifacts/boot-attempt3<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--url<span class="w"> </span>http://10.0.0.71:8749/boot-attempt3<span class="w"> </span>--out<span class="w"> </span>~/hopcap-artifacts/run-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d-%H%M<span class="k">)</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--plan<span class="w"> </span>examples/plans/band-2400-2500-4slot-slow.json<span class="w"> </span>--python<span class="w"> </span>~/hopcap-venv/bin/python<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--xsa<span class="w"> </span>~/hopcap-artifacts/bitstream-tbfix/system_top.xsa
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">bitstream-tbfix</span></code> (built from <code class="docutils literal notranslate"><span class="pre">ed086ef</span></code>, XSA SHA-256 <code class="docutils literal notranslate"><span class="pre">6b02535c...</span></code>) carries vrt49’s time-base
+seconds CDC fix; <code class="docutils literal notranslate"><span class="pre">bitstream-attempt3</span></code> predates it and can load a torn seconds value when armed.</p>
+</section>
+
+
+          </div>
+              <div class="related">
+                &nbsp;
+    <a href="reproduce-hardware-results.html" title="Previous document (Alt+Shift+LeftArrow)" class="prev">Reproduce the hardware results</a>
+    <a href="adrv9361-lablp.html" title="Next document (Alt+Shift+RightArrow)" class="next">Run on the ADRV9361-Z7035 (lablp)</a>
+              </div>
+          
+        </div>
+      </div>
+  </div>
+
+  <label id="cancel-area-show-toc" for="input-show-toc"></label>
+  <label id="cancel-area-show-localtoc" for="input-show-localtoc"></label>
+    <footer>
+      &#169;
+      
+      |
+      Made with <a href="https://www.sphinx-doc.org/">Sphinx</a>
+      &amp; <a href="https://github.com/analogdevicesinc/doctools">Doctools</a>
+      
+    </footer>
+  </body>
+</html>

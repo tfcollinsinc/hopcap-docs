@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="This page lists what hopcap has validated, on which board, with what you need to repeat it, the command that does it, and where the evidence is. The platform status comes from support.json, which CI checks with datax-support check." name="description" />
+
+    <title>Reproduce the hardware results &#8212; hopcap 0.1.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/app.min.css?v=081d7bdb" />
+    <link rel="stylesheet" type="text/css" href="../_static/mermaid.css?v=dac09d8f" />
+    <script async="async" src="../_static/app.umd.js?v=6d6e615b"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="tron / nemo runbook" href="tron-nemo-runbook.html" />
+    <link rel="prev" title="Build the bitstream and boot set" href="build.html" />
+   
+  
+  
+  
+  <meta name="repository" content="hopcap">
+  <meta name="version" content="">
+  
+    <meta name="page_source_suffix" content=".md">
+  
+  
+  
+
+
+<style>
+  body {
+    
+  }
+
+  body.dark {
+    
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not(.light) {
+      
+    }
+  }
+</style>
+  </head>
+  
+    <body>
+  
+  <input type="checkbox" id="input-show-toc">
+  <input type="checkbox" id="input-show-localtoc">
+  <input type="checkbox" id="input-show-repotoc">
+
+  
+  <div class="search-area">
+    <form action="" method="get">
+      <input type="text" name="q" aria-labelledby="search-documentation" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="search" placeholder="Search"/>
+      <button class="icon"></button>
+    </form>
+  </div>
+  
+
+  <header>
+    <div id="left">
+      <label id="show-sidebar" class="icon" for="input-show-toc" title="Show/hide index"></label>
+    </div>
+    <div id="right">
+      <span>
+        <a id="logo-org" href="https://developer.analog.com/" aria-label="Analog Devices Inc. landing page"></a>
+        <div class="vertical-divider"></div>
+        
+        <label id="show-repotoc" for="input-show-repotoc" title="Show/hide docs">Documentation</label>
+        
+        <a id="logo" href="../index.html">
+          <div>hopcap</div>
+        </a>
+      </span>
+      <span class="reverse">
+        <label id="show-localtoc" class="icon" for="input-show-localtoc" title="Show/hide contents"></label>
+      </span>
+    </div>
+  </header>
+
+
+  <div class="repotoc-tree overlay">
+    <root/>
+
+  </div>
+    <div class="localtoc">
+      <div class="tocwrapper">
+        <div class="header localtoc-header">
+          <a id="scroll-up" href="#top-anchor" title="Back to top"></a>
+        </div>
+        <nav>
+          <ul>
+<li><a class="reference internal" href="#">Reproduce the hardware results</a><ul>
+<li><a class="reference internal" href="#what-is-validated">What is validated</a></li>
+<li><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
+<li><a class="reference internal" href="#run-it">Run it</a><ul>
+<li><a class="reference internal" href="#adrv9009-zu11eg-hw-test-yml">ADRV9009-ZU11EG, <code class="docutils literal notranslate"><span class="pre">hw-test.yml</span></code></a></li>
+<li><a class="reference internal" href="#adrv9361-z7035-hw-test-adrv9361-yml">ADRV9361-Z7035, <code class="docutils literal notranslate"><span class="pre">hw-test-adrv9361.yml</span></code></a></li>
+<li><a class="reference internal" href="#bitstream-only-hdl-build-yml">Bitstream only, <code class="docutils literal notranslate"><span class="pre">hdl-build.yml</span></code></a></li>
+<li><a class="reference internal" href="#offline-checks-no-board">Offline checks (no board)</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#evidence">Evidence</a></li>
+</ul>
+</li>
+</ul>
+
+        </nav>
+      </div>
+    </div>
+
+  
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+    <a id="no-logo" href="../index.html">
+      hopcap
+    </a><input id="input-switch-toc" type="checkbox">
+<label id="show-repotoc" for="input-switch-toc">
+All content
+</label>
+<label id="show-toc" for="input-switch-toc">
+Content on this topic
+</label>
+<div class="repotoc-tree">
+  <root/>
+
+</div>
+<div class="toc-tree">
+  <p class="caption" role="heading">
+  <span class="caption-text">The example</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../example.html">The example: hard-timed FHM hop, settled and gated capture, hop frequency in Context</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Tutorials</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/dry-run.html">Compile a plan offline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/first-hardware-run.html">First hardware run</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">How-to</span>
+</p>
+
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="build.html">Build the bitstream and boot set</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Reproduce the hardware results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tron-nemo-runbook.html">tron / nemo runbook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="adrv9361-lablp.html">Run on the ADRV9361-Z7035 (lablp)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="decode-and-replay.html">Decode a spool again</a></li>
+<li class="toctree-l1"><a class="reference internal" href="measure-settle.html">Measure the Talise hop settle time</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reference</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/hopctrl-registers.html"><code class="docutils literal notranslate"><span class="pre">vrt49_fhm_hop_ctrl</span></code> registers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/manifest-schema.html"><code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> (hopcap-manifest/v1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/requirements-traceability.html">DataX radar-tracking requirements this example exercises</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Explanation</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/fhm-pipeline.html">The Talise FHM pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/pps.html">Tick’s 1PPS: external with a Corundum fallback</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/loss-accounting.html">Loss accounting</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reports</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><input class="toctree-collapse" type="checkbox" name="toctree-collapse-1" id="toctree-collapse-1"/><div class="collapse"><a class="reference internal" href="../reports/index.html">Reports</a><label for="toctree-collapse-1"><div class="icon"></div></label></div><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-10-23-tron-first-run.html">tron first composite run — 2026-10-23</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-10-25-tron-vrt-timestamps.html">Real VRT timestamps on tron — 2026-10-25</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-11-26-lablp-hop-timing.html">ADRV9361-Z7035 hops land on their Tick timestamps — 2026-11-26</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-11-30-lablp-vrt-timestamps.html">ADRV9361-Z7035 VRT timestamps are sample-exact in every gated window — 2026-11-30</a></li>
+</ul>
+</li>
+</ul>
+
+
+</div>
+        </div>
+      </div>
+
+  <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper" id="top-anchor">
+          <div class="body-header">
+  <nav class="breadcrumb empty"><ol></ol></nav>
+</div>
+          <div class="body" role="main">
+            
+  <section id="reproduce-the-hardware-results">
+<h1>Reproduce the hardware results<a class="headerlink" href="#reproduce-the-hardware-results" title="Link to this heading"></a></h1>
+<p>This page lists what hopcap has validated, on which board, with what you need to repeat it, the
+command that does it, and where the evidence is. The platform status comes from <code class="docutils literal notranslate"><span class="pre">support.json</span></code>,
+which CI checks with <code class="docutils literal notranslate"><span class="pre">datax-support</span> <span class="pre">check</span></code>.</p>
+<section id="what-is-validated">
+<h2>What is validated<a class="headerlink" href="#what-is-validated" title="Link to this heading"></a></h2>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Platform</p></th>
+<th class="head"><p>Place</p></th>
+<th class="head"><p>Feature</p></th>
+<th class="head"><p>Status</p></th>
+<th class="head"><p>Workflow</p></th>
+<th class="head"><p>Report</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ADRV9009-ZU11EG</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tron</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fhm-hop</span></code>, <code class="docutils literal notranslate"><span class="pre">stream-gate</span></code>, <code class="docutils literal notranslate"><span class="pre">vrt-udp-10g</span></code></p></td>
+<td><p>validated, tier 2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">hw-test.yml</span></code></p></td>
+<td><p><a class="reference internal" href="../reports/2026-10-23-tron-first-run.html"><span class="std std-doc">2026-10-23</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>ADRV9009-ZU11EG</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tron</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">timestamps</span></code></p></td>
+<td><p>validated, tier 2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">hw-test.yml</span></code></p></td>
+<td><p><a class="reference internal" href="../reports/2026-10-25-tron-vrt-timestamps.html"><span class="std std-doc">2026-10-25</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>ADRV9009-ZU11EG</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tron</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">timed-capture</span></code></p></td>
+<td><p>planned: settle time is a configured knob, not a measurement</p></td>
+<td><p>none</p></td>
+<td><p>none</p></td>
+</tr>
+<tr class="row-odd"><td><p>ADRV9361-Z7035</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lablp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fastlock-hop</span></code>, <code class="docutils literal notranslate"><span class="pre">stream-gate</span></code>, <code class="docutils literal notranslate"><span class="pre">vrt-udp-1g</span></code></p></td>
+<td><p>validated, tier 2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">hw-test-adrv9361.yml</span></code></p></td>
+<td><p><a class="reference internal" href="../reports/2026-11-26-lablp-hop-timing.html"><span class="std std-doc">2026-11-26</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>ADRV9361-Z7035</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lablp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">timestamps</span></code></p></td>
+<td><p>validated, tier 2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">hw-test-adrv9361.yml</span></code></p></td>
+<td><p><a class="reference internal" href="../reports/2026-11-30-lablp-vrt-timestamps.html"><span class="std std-doc">2026-11-30</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Exceptions to know before you rely on a row:</p>
+<ul class="simple">
+<li><p><strong>Gapless post-PPS short step (ADRV9361-Z7035).</strong> In a gapless run, the packet after a PPS edge
+is stamped short of its sample count. Gated windows never cross a PPS edge, so the gated
+timestamp assertion is not affected. The gapless check is report-only until
+<a class="icon git reference external" href="https://github.com/tfcollinsinc/hopcap/issues/20" target="_blank">#20</a> is fixed.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">timed-dma</span></code> profile (ZU11EG).</strong> Built with <code class="docutils literal notranslate"><span class="pre">assemble_workspace.py</span> <span class="pre">--profile</span> <span class="pre">timed-dma</span></code> and
+booted on <code class="docutils literal notranslate"><span class="pre">tron</span></code> (2026-11-24): the libdatax P3b hardware suite passed 33/33 on the image built
+from <code class="docutils literal notranslate"><span class="pre">daebc81</span></code> (PR #15; libdatax pins it in <code class="docutils literal notranslate"><span class="pre">tests/hardware/images.json</span></code>). Its validation belongs
+to libdatax’s <code class="docutils literal notranslate"><span class="pre">hw-test.yml</span></code> (<code class="docutils literal notranslate"><span class="pre">-f</span> <span class="pre">place=tron</span> <span class="pre">-f</span> <span class="pre">image=timed-dma</span></code>), so hopcap’s <code class="docutils literal notranslate"><span class="pre">support.json</span></code> has
+no row for it.</p></li>
+<li><p><strong>ZU11EG hardware runs are by dispatch only.</strong> The nightly <code class="docutils literal notranslate"><span class="pre">hw-test.yml</span></code> schedule runs the
+read-only preflight job; its <code class="docutils literal notranslate"><span class="pre">hardware</span></code> job is skipped unless the workflow is dispatched (for
+example <a class="icon git reference external" href="https://github.com/tfcollinsinc/hopcap/actions/runs/46387935335" target="_blank">run 46387935335</a>). The
+most recent dispatched hardware runs are listed under Evidence.</p></li>
+<li><p><strong>QSFP lane 0 on <code class="docutils literal notranslate"><span class="pre">tron</span></code></strong> needs the DAC moved back into the QSFP cage first (see the
+<a class="reference internal" href="tron-nemo-runbook.html"><span class="std std-doc">runbook</span></a>). The SFP+ cage is the default.</p></li>
+<li><p>Talise settle time is a plan value, not a measured one. The analysis is <code class="docutils literal notranslate"><span class="pre">hopcap</span> <span class="pre">settle</span></code>
+(<a class="reference internal" href="measure-settle.html"><span class="std std-doc">how-to</span></a>); no hardware measurement is recorded.</p></li>
+</ul>
+</section>
+<section id="prerequisites">
+<h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading"></a></h2>
+<p>Both hardware workflows run on the self-hosted runner labelled <code class="docutils literal notranslate"><span class="pre">hw-nemo</span></code> and need the
+<code class="docutils literal notranslate"><span class="pre">SUBMODULES_TOKEN</span></code> secret (Tick and vrt49 are cloned as submodules).</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>ADRV9009-ZU11EG (<code class="docutils literal notranslate"><span class="pre">hw-test.yml</span></code>)</p></th>
+<th class="head"><p>ADRV9361-Z7035 (<code class="docutils literal notranslate"><span class="pre">hw-test-adrv9361.yml</span></code>)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Board</p></td>
+<td><p>ADRV9009-ZU11EG on ADRV2CRR-FMC, labgrid place <code class="docutils literal notranslate"><span class="pre">tron</span></code></p></td>
+<td><p>ADRV9361-Z7035 on ADRV1CRR-FMC, labgrid place <code class="docutils literal notranslate"><span class="pre">lablp</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Link</p></td>
+<td><p>SFP+ (default) or QSFP lane 0 to the nemo NIC, 10G</p></td>
+<td><p>1G SFP to the nemo NIC <code class="docutils literal notranslate"><span class="pre">enp7s0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Bitstream</p></td>
+<td><p>you supply a built <code class="docutils literal notranslate"><span class="pre">system_top.xsa</span></code> (JTAG boot) or <code class="docutils literal notranslate"><span class="pre">BOOT.BIN</span></code> (SD boot)</p></td>
+<td><p>built by the workflow (Vivado 2025.1 on the runner)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Linux</p></td>
+<td><p>you supply a kernel <code class="docutils literal notranslate"><span class="pre">Image</span></code> and <code class="docutils literal notranslate"><span class="pre">system.dtb</span></code></p></td>
+<td><p>stock Kuiper 2023_R2_P1 SD card, never written; the workflow cross-builds the Tick and vrt49 modules against ADI Linux <code class="docutils literal notranslate"><span class="pre">2023_r2_p1</span></code> (<code class="docutils literal notranslate"><span class="pre">2e8908932dfd</span></code>) with Docker</p></td>
+</tr>
+<tr class="row-even"><td><p>Boot</p></td>
+<td><p>JTAG or SD, chosen by the place’s <code class="docutils literal notranslate"><span class="pre">boot-mode</span></code> tag (<code class="docutils literal notranslate"><span class="pre">auto</span></code>)</p></td>
+<td><p>bitstream loaded at runtime through the FPGA manager, three cold boots</p></td>
+</tr>
+<tr class="row-odd"><td><p>PL reprogram at runtime</p></td>
+<td><p>never (kills JESD)</p></td>
+<td><p>yes, safe: the AD9361 has no JESD link</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Build the ZU11EG inputs with <a class="reference internal" href="build.html"><span class="std std-doc">Build the bitstream and boot set</span></a>. Serve the XSA, <code class="docutils literal notranslate"><span class="pre">Image</span></code>
+and <code class="docutils literal notranslate"><span class="pre">system.dtb</span></code> over HTTP and note each file’s SHA-256 (<code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code> in the evidence directory
+lists them).</p>
+</section>
+<section id="run-it">
+<h2>Run it<a class="headerlink" href="#run-it" title="Link to this heading"></a></h2>
+<section id="adrv9009-zu11eg-hw-test-yml">
+<span id="adrv9009-zu11eg-hw-testyml"></span><h3>ADRV9009-ZU11EG, <code class="docutils literal notranslate"><span class="pre">hw-test.yml</span></code><a class="headerlink" href="#adrv9009-zu11eg-hw-test-yml" title="Link to this heading"></a></h3>
+<p>Inputs, exactly as the workflow declares them:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Required</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">boot</span></code></p></td>
+<td><p>no</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">auto</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">auto</span></code> (the place’s <code class="docutils literal notranslate"><span class="pre">boot-mode</span></code> tag, jtag if unset), <code class="docutils literal notranslate"><span class="pre">jtag</span></code> or <code class="docutils literal notranslate"><span class="pre">sd</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">port</span></code></p></td>
+<td><p>no</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sfp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sfp</span></code> or <code class="docutils literal notranslate"><span class="pre">qsfp</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">xsa_url</span></code>, <code class="docutils literal notranslate"><span class="pre">xsa_sha256</span></code></p></td>
+<td><p>with jtag boot</p></td>
+<td><p>none</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">system_top.xsa</span></code> URL and SHA-256</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">boot_bin_url</span></code>, <code class="docutils literal notranslate"><span class="pre">boot_bin_sha256</span></code></p></td>
+<td><p>with sd boot</p></td>
+<td><p>none</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">BOOT.BIN</span></code> URL and SHA-256</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kernel_url</span></code>, <code class="docutils literal notranslate"><span class="pre">kernel_sha256</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>none</p></td>
+<td><p>kernel <code class="docutils literal notranslate"><span class="pre">Image</span></code> URL and SHA-256</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dtb_url</span></code>, <code class="docutils literal notranslate"><span class="pre">dtb_sha256</span></code></p></td>
+<td><p>yes</p></td>
+<td><p>none</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">system.dtb</span></code> URL and SHA-256</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">plan</span></code></p></td>
+<td><p>no</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">examples/plans/band-2400-2500-4slot-slow.json</span></code></p></td>
+<td><p>plan JSON path</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>workflow<span class="w"> </span>run<span class="w"> </span>hw-test.yml<span class="w"> </span>-R<span class="w"> </span>tfcollinsinc/hopcap<span class="w"> </span>--ref<span class="w"> </span>main<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-f<span class="w"> </span><span class="nv">boot</span><span class="o">=</span>jtag<span class="w"> </span>-f<span class="w"> </span><span class="nv">port</span><span class="o">=</span>sfp<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-f<span class="w"> </span><span class="nv">xsa_url</span><span class="o">=</span>&lt;url&gt;/system_top.xsa<span class="w"> </span>-f<span class="w"> </span><span class="nv">xsa_sha256</span><span class="o">=</span>&lt;sha256&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-f<span class="w"> </span><span class="nv">kernel_url</span><span class="o">=</span>&lt;url&gt;/Image<span class="w"> </span>-f<span class="w"> </span><span class="nv">kernel_sha256</span><span class="o">=</span>&lt;sha256&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-f<span class="w"> </span><span class="nv">dtb_url</span><span class="o">=</span>&lt;url&gt;/system.dtb<span class="w"> </span>-f<span class="w"> </span><span class="nv">dtb_sha256</span><span class="o">=</span>&lt;sha256&gt;
+</pre></div>
+</div>
+<p>Keep the default <code class="docutils literal notranslate"><span class="pre">-slow</span></code> plan: the 50 ms plan is below the staging floor on <code class="docutils literal notranslate"><span class="pre">tron</span></code>’s serial
+control path. A jtag boot without <code class="docutils literal notranslate"><span class="pre">xsa_url</span></code> and <code class="docutils literal notranslate"><span class="pre">xsa_sha256</span></code> fails in the staging step.</p>
+<p>By hand from nemo, see <a class="reference internal" href="tron-nemo-runbook.html"><span class="std std-doc">tron / nemo runbook</span></a> (<code class="docutils literal notranslate"><span class="pre">scripts/run-tron-hopcap.sh</span></code>).</p>
+</section>
+<section id="adrv9361-z7035-hw-test-adrv9361-yml">
+<span id="adrv9361-z7035-hw-test-adrv9361yml"></span><h3>ADRV9361-Z7035, <code class="docutils literal notranslate"><span class="pre">hw-test-adrv9361.yml</span></code><a class="headerlink" href="#adrv9361-z7035-hw-test-adrv9361-yml" title="Link to this heading"></a></h3>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">boots</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">3</span></code></p></td>
+<td><p>independent lablp boots</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">plan</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">examples/plans/adrv9361-loopback-8slot.json</span></code></p></td>
+<td><p>FastLock plan</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>workflow<span class="w"> </span>run<span class="w"> </span>hw-test-adrv9361.yml<span class="w"> </span>-R<span class="w"> </span>tfcollinsinc/hopcap<span class="w"> </span>--ref<span class="w"> </span>main<span class="w"> </span>-f<span class="w"> </span><span class="nv">boots</span><span class="o">=</span><span class="m">3</span>
+</pre></div>
+</div>
+<p>The workflow builds everything itself, so it takes about an hour (the timeout is 300 minutes). It
+also runs weekly (Mondays 11:00 UTC) and on a pull request from a branch of this repository
+carrying the <code class="docutils literal notranslate"><span class="pre">hw-test</span></code> label. The step by step version is in
+<a class="reference internal" href="adrv9361-lablp.html"><span class="std std-doc">Run on the ADRV9361-Z7035</span></a>.</p>
+</section>
+<section id="bitstream-only-hdl-build-yml">
+<span id="bitstream-only-hdl-buildyml"></span><h3>Bitstream only, <code class="docutils literal notranslate"><span class="pre">hdl-build.yml</span></code><a class="headerlink" href="#bitstream-only-hdl-build-yml" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>workflow<span class="w"> </span>run<span class="w"> </span>hdl-build.yml<span class="w"> </span>-R<span class="w"> </span>tfcollinsinc/hopcap<span class="w"> </span>--ref<span class="w"> </span>main<span class="w"> </span>-f<span class="w"> </span><span class="nv">port</span><span class="o">=</span>sfp<span class="w"> </span><span class="o">[</span>-f<span class="w"> </span><span class="nv">release</span><span class="o">=</span>true<span class="o">]</span>
+</pre></div>
+</div>
+<p>It runs where the repository variable <code class="docutils literal notranslate"><span class="pre">RUNNER_VIVADO_PORTABLE</span></code> points (the CI Runner
+Orchestrator’s <code class="docutils literal notranslate"><span class="pre">cro-vivado-32</span></code> pool), or on a runner labelled <code class="docutils literal notranslate"><span class="pre">vivado</span></code> when that variable is
+unset, and builds the default profile only. The <code class="docutils literal notranslate"><span class="pre">timed-dma</span></code> and
+<code class="docutils literal notranslate"><span class="pre">adrv9361</span></code> profiles are assembled with <code class="docutils literal notranslate"><span class="pre">scripts/assemble_workspace.py</span> <span class="pre">--profile</span> <span class="pre">...</span></code>
+(<a class="reference internal" href="build.html"><span class="std std-doc">build how-to</span></a>); <code class="docutils literal notranslate"><span class="pre">hw-test-adrv9361.yml</span></code> does that for <code class="docutils literal notranslate"><span class="pre">adrv9361</span></code>.</p>
+</section>
+<section id="offline-checks-no-board">
+<h3>Offline checks (no board)<a class="headerlink" href="#offline-checks-no-board" title="Link to this heading"></a></h3>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>submodule<span class="w"> </span>update<span class="w"> </span>--init
+pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>third_party/tick<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[test]"</span>
+pytest<span class="w"> </span>-q<span class="w">                                  </span><span class="c1"># tests/unit</span>
+pytest<span class="w"> </span>tests/hardware<span class="w"> </span>-q<span class="w"> </span>--collect-only<span class="w">    </span><span class="c1"># the hardware suite must collect without a board</span>
+hopcap<span class="w"> </span>plan<span class="w"> </span>--plan<span class="w"> </span>examples/plans/adrv9361-loopback-8slot.json<span class="w"> </span>--dry-run
+make<span class="w"> </span>-C<span class="w"> </span>hdl/sim/cocotb<span class="w"> </span><span class="nv">TOP</span><span class="o">=</span>vrt49_fhm_hop_ctrl<span class="w">   </span><span class="c1"># needs hdl/sim/.venv with cocotb 1.9.x</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="evidence">
+<h2>Evidence<a class="headerlink" href="#evidence" title="Link to this heading"></a></h2>
+<p>ADRV9361-Z7035 (<code class="docutils literal notranslate"><span class="pre">hw-test-adrv9361.yml</span></code>, all jobs <code class="docutils literal notranslate"><span class="pre">success</span></code>):</p>
+<ul class="simple">
+<li><p><a class="icon git reference external" href="https://github.com/tfcollinsinc/hopcap/actions/runs/45842846376" target="_blank">Run 45842846376</a>: the PR run that
+gated #16 (hopcap <code class="docutils literal notranslate"><span class="pre">4ff0be8</span></code>); the hop timing report is built on it.</p></li>
+<li><p><a class="icon git reference external" href="https://github.com/tfcollinsinc/hopcap/actions/runs/46372757213" target="_blank">Run 46372757213</a>: the PR run of
+#19 (hopcap <code class="docutils literal notranslate"><span class="pre">9bdbba5</span></code>); the timestamps report is built on it.</p></li>
+<li><p><a class="icon git reference external" href="https://github.com/tfcollinsinc/hopcap/actions/runs/46405892854" target="_blank">Run 46405892854</a>: the scheduled
+run on <code class="docutils literal notranslate"><span class="pre">main</span></code> at <code class="docutils literal notranslate"><span class="pre">d724b57</span></code> (2026-11-30), after #19 merged.</p></li>
+</ul>
+<p>ADRV9009-ZU11EG (<code class="docutils literal notranslate"><span class="pre">hw-test.yml</span></code>, dispatched, <code class="docutils literal notranslate"><span class="pre">success</span></code>):</p>
+<ul class="simple">
+<li><p><a class="icon git reference external" href="https://github.com/tfcollinsinc/hopcap/actions/runs/42171590634" target="_blank">Run 42171590634</a>, <code class="docutils literal notranslate"><span class="pre">main</span></code>
+(2026-11-06): the run after Tick’s PPS fallback (#9).</p></li>
+<li><p><a class="icon git reference external" href="https://github.com/tfcollinsinc/hopcap/actions/runs/42072932538" target="_blank">Run 42072932538</a> (2026-11-05):
+first 4/4 on the SFP+ cage.</p></li>
+</ul>
+<p>Dated reports with their numbers are under <a class="reference internal" href="../reports/index.html"><span class="std std-doc">Reports</span></a>.</p>
+</section>
+</section>
+
+
+          </div>
+              <div class="related">
+                &nbsp;
+    <a href="build.html" title="Previous document (Alt+Shift+LeftArrow)" class="prev">Build the bitstream and boot set</a>
+    <a href="tron-nemo-runbook.html" title="Next document (Alt+Shift+RightArrow)" class="next">tron / nemo runbook</a>
+              </div>
+          
+        </div>
+      </div>
+  </div>
+
+  <label id="cancel-area-show-toc" for="input-show-toc"></label>
+  <label id="cancel-area-show-localtoc" for="input-show-localtoc"></label>
+    <footer>
+      &#169;
+      
+      |
+      Made with <a href="https://www.sphinx-doc.org/">Sphinx</a>
+      &amp; <a href="https://github.com/analogdevicesinc/doctools">Doctools</a>
+      
+    </footer>
+  </body>
+</html>

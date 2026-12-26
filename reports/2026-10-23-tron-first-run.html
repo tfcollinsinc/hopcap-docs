@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Image: bitstream attempt 3 (e77d095f…, review-fixed fragment) + boot set from its XSA (BOOT.BIN 20b16810…, Image 11478997…, system.dtb 100d7034…), SD-staged by the harness, stock trio restored afterwards (board-session.json: restored_matches_stock: true). Plan: band-2400-2500-4slot-slow (200 ms period, 200 µs settle, 1 ms capture), 5 edges. Host: nemo, iio_attr CLI transport (measured round trip 14.7 ms → staging floor 88 ms)." name="description" />
+
+    <title>tron first composite run — 2026-10-23 &#8212; hopcap 0.1.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/app.min.css?v=081d7bdb" />
+    <link rel="stylesheet" type="text/css" href="../_static/mermaid.css?v=dac09d8f" />
+    <script async="async" src="../_static/app.umd.js?v=6d6e615b"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Real VRT timestamps on tron — 2026-10-25" href="2026-10-25-tron-vrt-timestamps.html" />
+    <link rel="prev" title="Reports" href="index.html" />
+   
+  
+  
+  
+  <meta name="repository" content="hopcap">
+  <meta name="version" content="">
+  
+    <meta name="page_source_suffix" content=".md">
+  
+  
+  
+
+
+<style>
+  body {
+    
+  }
+
+  body.dark {
+    
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not(.light) {
+      
+    }
+  }
+</style>
+  </head>
+  
+    <body>
+  
+  <input type="checkbox" id="input-show-toc">
+  <input type="checkbox" id="input-show-localtoc">
+  <input type="checkbox" id="input-show-repotoc">
+
+  
+  <div class="search-area">
+    <form action="" method="get">
+      <input type="text" name="q" aria-labelledby="search-documentation" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="search" placeholder="Search"/>
+      <button class="icon"></button>
+    </form>
+  </div>
+  
+
+  <header>
+    <div id="left">
+      <label id="show-sidebar" class="icon" for="input-show-toc" title="Show/hide index"></label>
+    </div>
+    <div id="right">
+      <span>
+        <a id="logo-org" href="https://developer.analog.com/" aria-label="Analog Devices Inc. landing page"></a>
+        <div class="vertical-divider"></div>
+        
+        <label id="show-repotoc" for="input-show-repotoc" title="Show/hide docs">Documentation</label>
+        
+        <a id="logo" href="../index.html">
+          <div>hopcap</div>
+        </a>
+      </span>
+      <span class="reverse">
+        <label id="show-localtoc" class="icon" for="input-show-localtoc" title="Show/hide contents"></label>
+      </span>
+    </div>
+  </header>
+
+
+  <div class="repotoc-tree overlay">
+    <root/>
+
+  </div>
+    <div class="localtoc">
+      <div class="tocwrapper">
+        <div class="header localtoc-header">
+          <a id="scroll-up" href="#top-anchor" title="Back to top"></a>
+        </div>
+        <nav>
+          <ul>
+<li><a class="reference internal" href="#">tron first composite run — 2026-10-23</a><ul>
+<li><a class="reference internal" href="#what-worked-on-silicon">What worked on silicon</a></li>
+<li><a class="reference internal" href="#what-did-not">What did not</a></li>
+<li><a class="reference internal" href="#evidence">Evidence</a></li>
+<li><a class="reference internal" href="#run-7-end-to-end-after-rp-filter-0-ufw-allow-on-nemo">Run 7 — end to end (after <code class="docutils literal notranslate"><span class="pre">rp_filter=0</span></code> + ufw allow on nemo)</a></li>
+</ul>
+</li>
+</ul>
+
+        </nav>
+      </div>
+    </div>
+
+  
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+    <a id="no-logo" href="../index.html">
+      hopcap
+    </a><input id="input-switch-toc" type="checkbox">
+<label id="show-repotoc" for="input-switch-toc">
+All content
+</label>
+<label id="show-toc" for="input-switch-toc">
+Content on this topic
+</label>
+<div class="repotoc-tree">
+  <root/>
+
+</div>
+<div class="toc-tree">
+  <p class="caption" role="heading">
+  <span class="caption-text">The example</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../example.html">The example: hard-timed FHM hop, settled and gated capture, hop frequency in Context</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Tutorials</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/dry-run.html">Compile a plan offline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/first-hardware-run.html">First hardware run</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">How-to</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/build.html">Build the bitstream and boot set</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/reproduce-hardware-results.html">Reproduce the hardware results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/tron-nemo-runbook.html">tron / nemo runbook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/adrv9361-lablp.html">Run on the ADRV9361-Z7035 (lablp)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/decode-and-replay.html">Decode a spool again</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/measure-settle.html">Measure the Talise hop settle time</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reference</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/hopctrl-registers.html"><code class="docutils literal notranslate"><span class="pre">vrt49_fhm_hop_ctrl</span></code> registers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/manifest-schema.html"><code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> (hopcap-manifest/v1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/requirements-traceability.html">DataX radar-tracking requirements this example exercises</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Explanation</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/fhm-pipeline.html">The Talise FHM pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/pps.html">Tick’s 1PPS: external with a Corundum fallback</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/loss-accounting.html">Loss accounting</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reports</span>
+</p>
+
+<ul class="current">
+<li class="toctree-l1 current"><input class="toctree-collapse" type="checkbox" name="toctree-collapse-1" id="toctree-collapse-1" checked=""/><div class="collapse"><a class="reference internal" href="index.html">Reports</a><label for="toctree-collapse-1"><div class="icon"></div></label></div><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">tron first composite run — 2026-10-23</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2026-10-25-tron-vrt-timestamps.html">Real VRT timestamps on tron — 2026-10-25</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2026-11-26-lablp-hop-timing.html">ADRV9361-Z7035 hops land on their Tick timestamps — 2026-11-26</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2026-11-30-lablp-vrt-timestamps.html">ADRV9361-Z7035 VRT timestamps are sample-exact in every gated window — 2026-11-30</a></li>
+</ul>
+</li>
+</ul>
+
+
+</div>
+        </div>
+      </div>
+
+  <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper" id="top-anchor">
+          <div class="body-header">
+  <nav class="breadcrumb"><ol><li><a href="index.html">Reports</a></li></ol></nav>
+</div>
+          <div class="body" role="main">
+            
+  <section id="tron-first-composite-run-2026-10-23">
+<span id="tron-first-composite-run--2026-10-23"></span><h1>tron first composite run — 2026-10-23<a class="headerlink" href="#tron-first-composite-run-2026-10-23" title="Link to this heading"></a></h1>
+<p><strong>Image:</strong> bitstream attempt 3 (<code class="docutils literal notranslate"><span class="pre">e77d095f…</span></code>, review-fixed fragment) + boot set from its XSA
+(BOOT.BIN <code class="docutils literal notranslate"><span class="pre">20b16810…</span></code>, Image <code class="docutils literal notranslate"><span class="pre">11478997…</span></code>, system.dtb <code class="docutils literal notranslate"><span class="pre">100d7034…</span></code>), SD-staged by the harness,
+stock trio restored afterwards (<code class="docutils literal notranslate"><span class="pre">board-session.json</span></code>: <code class="docutils literal notranslate"><span class="pre">restored_matches_stock:</span> <span class="pre">true</span></code>).
+<strong>Plan:</strong> <code class="docutils literal notranslate"><span class="pre">band-2400-2500-4slot-slow</span></code> (200 ms period, 200 µs settle, 1 ms capture), 5 edges.
+<strong>Host:</strong> nemo, <code class="docutils literal notranslate"><span class="pre">iio_attr</span></code> CLI transport (measured round trip 14.7 ms → staging floor 88 ms).</p>
+<section id="what-worked-on-silicon">
+<h2>What worked on silicon<a class="headerlink" href="#what-worked-on-silicon" title="Link to this heading"></a></h2>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>Result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Boot + identity</p></td>
+<td><p>hop controller <code class="docutils literal notranslate"><span class="pre">HOP2</span></code> v1.0 at 0x84AC0000; Tick 100 MHz, depth 16, GPIO capable; <code class="docutils literal notranslate"><span class="pre">vrt49_framer</span></code>, <code class="docutils literal notranslate"><span class="pre">adrv9009-phy</span></code>, <code class="docutils literal notranslate"><span class="pre">axi-timed-command-scheduler</span></code> present</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tick</p></td>
+<td><p>5/5 rising edges <code class="docutils literal notranslate"><span class="pre">EXECUTED</span></code>, <code class="docutils literal notranslate"><span class="pre">executed</span> <span class="pre">==</span> <span class="pre">requested</span></code> on every edge (0-tick skew)</p></td>
+</tr>
+<tr class="row-even"><td><p>Talise FHM</p></td>
+<td><p>readback after each edge: 2450, 2410, 2440, 2470, 2490 MHz — exactly the one-behind pipeline model</p></td>
+</tr>
+<tr class="row-odd"><td><p>Hop controller</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">event_count</span></code> 5, <code class="docutils literal notranslate"><span class="pre">epoch</span></code> 5, <code class="docutils literal notranslate"><span class="pre">capture_count</span></code> 5 (all windows closed by <code class="docutils literal notranslate"><span class="pre">CAPTURE_TICKS</span></code>), <code class="docutils literal notranslate"><span class="pre">superseded</span></code> 0, no drain timeout, ended <code class="docutils literal notranslate"><span class="pre">CLOSED</span></code>, <code class="docutils literal notranslate"><span class="pre">last_slot</span></code> 4</p></td>
+</tr>
+<tr class="row-even"><td><p>Framer / UDP</p></td>
+<td><p>3420 packets forwarded, 0 dropped, 0 UDP errors = 5 × (683 IF Data + 1 Context) for 1 ms at 245.76 MSPS</p></td>
+</tr>
+<tr class="row-odd"><td><p>Negative control</p></td>
+<td><p>staging without an edge did not move the PLL and emitted no Context</p></td>
+</tr>
+<tr class="row-even"><td><p>Card</p></td>
+<td><p>staged sums verified live, stock trio restored and verified</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="what-did-not">
+<h2>What did not<a class="headerlink" href="#what-did-not" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Host reception: 0 datagrams spooled.</strong> nemo’s XL710 received 3088 frames (401 <code class="docutils literal notranslate"><span class="pre">rx_missed_errors</span></code>
+in the ring during the 8.4 Gb/s bursts), and the kernel dropped 3019 in
+<code class="docutils literal notranslate"><span class="pre">TcpExtIPReversePathFilter</span></code>. Cause: 192.0.2.2 lives on the SFP interface (<code class="docutils literal notranslate"><span class="pre">vrt49-sfp</span></code> profile)
+and the XL710 had <strong>no IPv4 address</strong>; Linux drops every packet arriving on an address-less
+interface when its <code class="docutils literal notranslate"><span class="pre">rp_filter</span></code> is non-zero (loose mode included). The <code class="docutils literal notranslate"><span class="pre">vrt49-qsfp</span></code> profile
+cannot be activated without carrier, and carrier only exists once the FPGA image is up.
+Fix needs root on nemo: <code class="docutils literal notranslate"><span class="pre">sysctl</span> <span class="pre">-w</span> <span class="pre">net.ipv4.conf.enp4s0f0np0.rp_filter=0</span></code> (persist in
+<code class="docutils literal notranslate"><span class="pre">/etc/sysctl.d</span></code>) or an address on the XL710; <code class="docutils literal notranslate"><span class="pre">ufw</span></code> is active and may also need
+<code class="docutils literal notranslate"><span class="pre">allow</span> <span class="pre">in</span> <span class="pre">on</span> <span class="pre">enp4s0f0np0</span> <span class="pre">…</span> <span class="pre">4991/udp</span></code>.</p></li>
+<li><p>The 50 ms example plan is refused by the staging-floor check with this transport; the 200 ms
+variant runs. A persistent IIO context (pylibiio against libiio 0.26, or running the hop loop on
+the board) is the way to shorter periods.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">late_count_delta</span></code> 1: the park-trigger-low command had a 1 ms lead against a 14.7 ms transport;
+fixed to 4× the measured round trip with <code class="docutils literal notranslate"><span class="pre">LATE_EXECUTE_NOW</span></code>.</p></li>
+</ul>
+</section>
+<section id="evidence">
+<h2>Evidence<a class="headerlink" href="#evidence" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">nemo:~/hopcap-artifacts/run5/</span></code> (manifest, spool (empty), SigMF, JUnit, board-session.json);
+copied to <code class="docutils literal notranslate"><span class="pre">hopcap/evidence/run5/</span></code> on picard. Earlier attempts in the same session: run1 (launcher
+checked the lock it had taken), run2 (system <code class="docutils literal notranslate"><span class="pre">adi-lg</span></code> could not see the place), run3 (board address
+resolved to 192.0.2.1), run4 (staging floor refused the 50 ms plan).</p>
+</section>
+<section id="run-7-end-to-end-after-rp-filter-0-ufw-allow-on-nemo">
+<span id="run-7--end-to-end-after-rp_filter0--ufw-allow-on-nemo"></span><h2>Run 7 — end to end (after <code class="docutils literal notranslate"><span class="pre">rp_filter=0</span></code> + ufw allow on nemo)<a class="headerlink" href="#run-7-end-to-end-after-rp-filter-0-ufw-allow-on-nemo" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">tests/hardware</span></code>: boot/identity <strong>PASSED</strong>, board→host UDP probe <strong>PASSED</strong>, negative control
+<strong>PASSED</strong>, hop/capture plan <strong>FAILED only on the ≥95 % completeness gate</strong> (3/5 hops complete).</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Per hop</p></th>
+<th class="head"><p>0 (priming)</p></th>
+<th class="head"><p>1</p></th>
+<th class="head"><p>2</p></th>
+<th class="head"><p>3</p></th>
+<th class="head"><p>4</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Context RF (MHz) == Talise readback == planned</p></td>
+<td><p>2450</p></td>
+<td><p>2410</p></td>
+<td><p>2440</p></td>
+<td><p>2470</p></td>
+<td><p>2490</p></td>
+</tr>
+<tr class="row-odd"><td><p>epoch</p></td>
+<td><p>1</p></td>
+<td><p>2</p></td>
+<td><p>3</p></td>
+<td><p>4</p></td>
+<td><p>5</p></td>
+</tr>
+<tr class="row-even"><td><p>Tick skew (ticks)</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p>packets received / 683</p></td>
+<td><p>683</p></td>
+<td><p>593</p></td>
+<td><p>683</p></td>
+<td><p>595</p></td>
+<td><p>683</p></td>
+</tr>
+<tr class="row-even"><td><p>samples (expected 245760 ± 360)</p></td>
+<td><p>245880</p></td>
+<td><p>213480</p></td>
+<td><p>245880</p></td>
+<td><p>214200</p></td>
+<td><p>245880</p></td>
+</tr>
+<tr class="row-odd"><td><p>disposition</p></td>
+<td><p>ok</p></td>
+<td><p>incomplete</p></td>
+<td><p>ok</p></td>
+<td><p>incomplete</p></td>
+<td><p>ok</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>5 Contexts received, each immediately before its capture; <code class="docutils literal notranslate"><span class="pre">epochs_seen</span></code> 1..5, no skips, no orphans, 0 malformed, single peer 192.0.2.1:4991.</p></li>
+<li><p>FPGA: 3420 packets forwarded, 0 dropped, 0 UDP errors (again exactly 5 × 684). Tick <code class="docutils literal notranslate"><span class="pre">late_count</span></code> Δ 0.</p></li>
+<li><p>Host: 3242 datagrams spooled, <code class="docutils literal notranslate"><span class="pre">rx_missed_errors</span></code> Δ <strong>178</strong> on the XL710 ring (default ring 512) during the 8.4 Gb/s bursts — the two incomplete hops lost 90 and 88 packets each, all in the NIC. <code class="docutils literal notranslate"><span class="pre">Udp</span> <span class="pre">RcvbufErrors</span></code> Δ 0: the C spooler kept up; the ring did not.</p></li>
+<li><p>Complete hops carry 683 packets = 245 880 samples for a 1 ms window: the framer finishes the partial last packet (+120 samples), inside the designed ±1-packet tolerance.</p></li>
+<li><p>First real I/Q: <code class="docutils literal notranslate"><span class="pre">hops/hop_0002.npy</span></code>, 245 880 CI16 samples at 2440 MHz; I/Q RMS ≈ 19.8k, peaks ±28k (what the ADC saw; RF input not characterised).</p></li>
+<li><p>SigMF has five capture segments (complete and incomplete hops) tagged with their Context frequency; <code class="docutils literal notranslate"><span class="pre">verify_evidence.py</span> <span class="pre">run</span></code> flagged two stale hashes because the manifest and launcher log were amended after the checksum file was written — fixed (checksums rewritten after the final manifest, operator logs excluded).</p></li>
+</ul>
+<p><strong>Next:</strong> NIC ring tuning on nemo (root: <code class="docutils literal notranslate"><span class="pre">ethtool</span> <span class="pre">-G</span> <span class="pre">enp4s0f0np0</span> <span class="pre">rx</span> <span class="pre">8160</span></code>, as in vrt49’s QSFP
+qualification) should remove the ring loss; the receiver can also be pinned (<code class="docutils literal notranslate"><span class="pre">HOPCAP_RX_CPU</span></code>).</p>
+</section>
+</section>
+
+
+          </div>
+              <div class="related">
+                &nbsp;
+    <a href="index.html" title="Previous document (Alt+Shift+LeftArrow)" class="prev">Reports</a>
+    <a href="2026-10-25-tron-vrt-timestamps.html" title="Next document (Alt+Shift+RightArrow)" class="next">Real VRT timestamps on tron — 2026-10-25</a>
+              </div>
+          
+        </div>
+      </div>
+  </div>
+
+  <label id="cancel-area-show-toc" for="input-show-toc"></label>
+  <label id="cancel-area-show-localtoc" for="input-show-localtoc"></label>
+    <footer>
+      &#169;
+      
+      |
+      Made with <a href="https://www.sphinx-doc.org/">Sphinx</a>
+      &amp; <a href="https://github.com/analogdevicesinc/doctools">Doctools</a>
+      
+    </footer>
+  </body>
+</html>

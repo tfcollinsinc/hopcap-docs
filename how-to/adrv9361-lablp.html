@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="The adrv9361 platform hops RX and TX together through AD9361 FastLock pin select: Tick gpio_out[2:0] drives CTRL_IN[3:1], so one 3-bit code selects RX profile k and TX profile k on a Tick tick. Design: docs/superpowers/specs/2026-11-25-adrv9361z7035-hop-design.md. This page is the host side: artifacts, the board session on labgrid place lablp, and what each step checks. Verify lab facts against ~/dev/infra/HOSTS.md before use." name="description" />
+
+    <title>Run on the ADRV9361-Z7035 (lablp) &#8212; hopcap 0.1.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/app.min.css?v=081d7bdb" />
+    <link rel="stylesheet" type="text/css" href="../_static/mermaid.css?v=dac09d8f" />
+    <script async="async" src="../_static/app.umd.js?v=6d6e615b"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Decode a spool again" href="decode-and-replay.html" />
+    <link rel="prev" title="tron / nemo runbook" href="tron-nemo-runbook.html" />
+   
+  
+  
+  
+  <meta name="repository" content="hopcap">
+  <meta name="version" content="">
+  
+    <meta name="page_source_suffix" content=".md">
+  
+  
+  
+
+
+<style>
+  body {
+    
+  }
+
+  body.dark {
+    
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not(.light) {
+      
+    }
+  }
+</style>
+  </head>
+  
+    <body>
+  
+  <input type="checkbox" id="input-show-toc">
+  <input type="checkbox" id="input-show-localtoc">
+  <input type="checkbox" id="input-show-repotoc">
+
+  
+  <div class="search-area">
+    <form action="" method="get">
+      <input type="text" name="q" aria-labelledby="search-documentation" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="search" placeholder="Search"/>
+      <button class="icon"></button>
+    </form>
+  </div>
+  
+
+  <header>
+    <div id="left">
+      <label id="show-sidebar" class="icon" for="input-show-toc" title="Show/hide index"></label>
+    </div>
+    <div id="right">
+      <span>
+        <a id="logo-org" href="https://developer.analog.com/" aria-label="Analog Devices Inc. landing page"></a>
+        <div class="vertical-divider"></div>
+        
+        <label id="show-repotoc" for="input-show-repotoc" title="Show/hide docs">Documentation</label>
+        
+        <a id="logo" href="../index.html">
+          <div>hopcap</div>
+        </a>
+      </span>
+      <span class="reverse">
+        <label id="show-localtoc" class="icon" for="input-show-localtoc" title="Show/hide contents"></label>
+      </span>
+    </div>
+  </header>
+
+
+  <div class="repotoc-tree overlay">
+    <root/>
+
+  </div>
+    <div class="localtoc">
+      <div class="tocwrapper">
+        <div class="header localtoc-header">
+          <a id="scroll-up" href="#top-anchor" title="Back to top"></a>
+        </div>
+        <nav>
+          <ul>
+<li><a class="reference internal" href="#">Run on the ADRV9361-Z7035 (lablp)</a><ul>
+<li><a class="reference internal" href="#what-runs-where">What runs where</a></li>
+<li><a class="reference internal" href="#build-the-modules">1. Build the modules</a></li>
+<li><a class="reference internal" href="#check-a-plan-offline">2. Check a plan offline</a></li>
+<li><a class="reference internal" href="#run-a-session">3. Run a session</a><ul>
+<li><a class="reference internal" href="#why-all-four-rx-channels">Why all four RX channels</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fastlock-bank">4. FastLock bank</a></li>
+<li><a class="reference internal" href="#vrt-time-tick-time">5. VRT time = Tick time</a></li>
+<li><a class="reference internal" href="#a-run-by-hand">6. A run by hand</a></li>
+<li><a class="reference internal" href="#prove-the-hops-hil">7. Prove the hops (HIL)</a></li>
+<li><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+</li>
+</ul>
+
+        </nav>
+      </div>
+    </div>
+
+  
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+    <a id="no-logo" href="../index.html">
+      hopcap
+    </a><input id="input-switch-toc" type="checkbox">
+<label id="show-repotoc" for="input-switch-toc">
+All content
+</label>
+<label id="show-toc" for="input-switch-toc">
+Content on this topic
+</label>
+<div class="repotoc-tree">
+  <root/>
+
+</div>
+<div class="toc-tree">
+  <p class="caption" role="heading">
+  <span class="caption-text">The example</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../example.html">The example: hard-timed FHM hop, settled and gated capture, hop frequency in Context</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Tutorials</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/dry-run.html">Compile a plan offline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/first-hardware-run.html">First hardware run</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">How-to</span>
+</p>
+
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="build.html">Build the bitstream and boot set</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reproduce-hardware-results.html">Reproduce the hardware results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tron-nemo-runbook.html">tron / nemo runbook</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Run on the ADRV9361-Z7035 (lablp)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="decode-and-replay.html">Decode a spool again</a></li>
+<li class="toctree-l1"><a class="reference internal" href="measure-settle.html">Measure the Talise hop settle time</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reference</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/hopctrl-registers.html"><code class="docutils literal notranslate"><span class="pre">vrt49_fhm_hop_ctrl</span></code> registers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/manifest-schema.html"><code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> (hopcap-manifest/v1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/requirements-traceability.html">DataX radar-tracking requirements this example exercises</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Explanation</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/fhm-pipeline.html">The Talise FHM pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/pps.html">Tick’s 1PPS: external with a Corundum fallback</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/loss-accounting.html">Loss accounting</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reports</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><input class="toctree-collapse" type="checkbox" name="toctree-collapse-1" id="toctree-collapse-1"/><div class="collapse"><a class="reference internal" href="../reports/index.html">Reports</a><label for="toctree-collapse-1"><div class="icon"></div></label></div><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-10-23-tron-first-run.html">tron first composite run — 2026-10-23</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-10-25-tron-vrt-timestamps.html">Real VRT timestamps on tron — 2026-10-25</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-11-26-lablp-hop-timing.html">ADRV9361-Z7035 hops land on their Tick timestamps — 2026-11-26</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-11-30-lablp-vrt-timestamps.html">ADRV9361-Z7035 VRT timestamps are sample-exact in every gated window — 2026-11-30</a></li>
+</ul>
+</li>
+</ul>
+
+
+</div>
+        </div>
+      </div>
+
+  <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper" id="top-anchor">
+          <div class="body-header">
+  <nav class="breadcrumb empty"><ol></ol></nav>
+</div>
+          <div class="body" role="main">
+            
+  <section id="run-on-the-adrv9361-z7035-lablp">
+<h1>Run on the ADRV9361-Z7035 (lablp)<a class="headerlink" href="#run-on-the-adrv9361-z7035-lablp" title="Link to this heading"></a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">adrv9361</span></code> platform hops RX <strong>and</strong> TX together through AD9361 FastLock pin select: Tick
+<code class="docutils literal notranslate"><span class="pre">gpio_out[2:0]</span></code> drives CTRL_IN[3:1], so one 3-bit code selects RX profile k and TX profile k on a
+Tick tick. Design: <code class="docutils literal notranslate"><span class="pre">docs/superpowers/specs/2026-11-25-adrv9361z7035-hop-design.md</span></code>. This page is
+the host side: artifacts, the board session on labgrid place <code class="docutils literal notranslate"><span class="pre">lablp</span></code>, and what each step checks.
+Verify lab facts against <code class="docutils literal notranslate"><span class="pre">~/dev/infra/HOSTS.md</span></code> before use.</p>
+<section id="what-runs-where">
+<h2>What runs where<a class="headerlink" href="#what-runs-where" title="Link to this heading"></a></h2>
+<p>Addresses appear as <code class="docutils literal notranslate"><span class="pre">{receiver-ip}</span></code> and <code class="docutils literal notranslate"><span class="pre">{framer-ip}</span></code>. The real values are in the lab inventory,
+not in this repository.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Piece</p></th>
+<th class="head"><p>Where</p></th>
+<th class="head"><p>Notes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Board</p></td>
+<td><p>ADRV9361-Z7035 on ADRV1CRR-FMC, place <code class="docutils literal notranslate"><span class="pre">lablp</span></code></p></td>
+<td><p>boots its stock Kuiper 2023_R2_P1 SD card; the SD card is never written</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bitstream</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">system_top.bin</span></code> from <code class="docutils literal notranslate"><span class="pre">scripts/build_bitstream.sh</span></code> (profile <code class="docutils literal notranslate"><span class="pre">adrv9361</span></code>)</p></td>
+<td><p>byte-swapped for the Zynq-7000 FPGA manager, loaded at runtime</p></td>
+</tr>
+<tr class="row-even"><td><p>Overlay</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kernel/dts/zynq-adrv9361z7035-hopcap-overlay.dts</span></code></p></td>
+<td><p>compiled with <code class="docutils literal notranslate"><span class="pre">dtc</span> <span class="pre">-&#64;</span></code> by the session</p></td>
+</tr>
+<tr class="row-odd"><td><p>Modules</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">axi_timed_command_scheduler.ko</span></code>, <code class="docutils literal notranslate"><span class="pre">iio-vrt49-buffer.ko</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scripts/build_lablp_modules.sh</span></code> (ARMv7, <code class="docutils literal notranslate"><span class="pre">6.1.70-284114-g2e8908932dfd</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p>Receiver</p></td>
+<td><p>nemo <code class="docutils literal notranslate"><span class="pre">enp7s0</span></code> (e1000e, <code class="docutils literal notranslate"><span class="pre">{receiver-ip}/24</span></code>)</p></td>
+<td><p>the 1G SFP is cabled there; the framer sends from <code class="docutils literal notranslate"><span class="pre">{framer-ip}</span></code> on the same subnet</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="build-the-modules">
+<span id="1-build-the-modules"></span><h2>1. Build the modules<a class="headerlink" href="#build-the-modules" title="Link to this heading"></a></h2>
+<p>Needs Docker and a real ADI Linux checkout at <code class="docutils literal notranslate"><span class="pre">2023_r2_p1</span></code> (<code class="docutils literal notranslate"><span class="pre">2e8908932dfd</span></code>); a git worktree is
+refused, because the kernel’s version suffix and the commit check come from its git metadata.
+hopcap itself may be a worktree: the script copies the module sources and Tick’s
+<code class="docutils literal notranslate"><span class="pre">prepare_adi_linux_kernel_tree.py</span></code> into the work directory and mounts only that copy.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>scripts/build_lablp_modules.sh<span class="w"> </span>--linux-dir<span class="w"> </span>/path/to/adi-linux-2023_r2_p1<span class="w"> </span>--work-dir<span class="w"> </span>build/lablp-modules
+<span class="c1"># -&gt; build/lablp-modules/axi_timed_command_scheduler.ko, build/lablp-modules/iio-vrt49-buffer.ko</span>
+</pre></div>
+</div>
+<p>The defaults target lablp: <code class="docutils literal notranslate"><span class="pre">--config</span> <span class="pre">third_party/tick/ci/lablp/kuiper-2023_r2_p1-zynq-adrv9361-z7035.config.gz</span></code>,
+<code class="docutils literal notranslate"><span class="pre">--localversion</span> <span class="pre">-284114</span></code>, <code class="docutils literal notranslate"><span class="pre">--expect-kernelrelease</span> <span class="pre">6.1.70-284114-g2e8908932dfd</span></code>. The build fails
+unless both modules carry that vermagic. Add <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> to print the container command.</p>
+</section>
+<section id="check-a-plan-offline">
+<span id="2-check-a-plan-offline"></span><h2>2. Check a plan offline<a class="headerlink" href="#check-a-plan-offline" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>hopcap<span class="w"> </span>plan<span class="w"> </span>--plan<span class="w"> </span>examples/plans/adrv9361-loopback-8slot.json<span class="w"> </span>--dry-run
+</pre></div>
+</div>
+<p>A plan names up to eight <code class="docutils literal notranslate"><span class="pre">(rx_lo,</span> <span class="pre">tx_lo)</span></code> slots and the slot of every hop, in microseconds.
+Profile 0 is live before hop 0. Over the TX1 to RX1 coupling, a TX DDS tone at <code class="docutils literal notranslate"><span class="pre">f_dds</span></code> lands in RX
+baseband at <code class="docutils literal notranslate"><span class="pre">tx_lo</span> <span class="pre">-</span> <span class="pre">rx_lo</span> <span class="pre">+</span> <span class="pre">f_dds</span></code>. <code class="docutils literal notranslate"><span class="pre">FastLockPlan.validate()</span></code> rejects:</p>
+<ul class="simple">
+<li><p>more than eight slots, or two slots with the same pair;</p></li>
+<li><p>a tone offset outside ±0.4 fs, or within <code class="docutils literal notranslate"><span class="pre">dc_guard_hz</span></code> of DC;</p></li>
+<li><p>consecutive hops whose offsets coincide (closer than <code class="docutils literal notranslate"><span class="pre">min_step_hz</span></code>), or where the new offset
+sits on the previous tone’s image;</p></li>
+<li><p>a period under 1 s. This floor comes from the first runs, which asked Tick for a completion
+on every rise. Tick’s completion window holds one entry, so each rise had to be acknowledged
+over network IIO before the next one could run, and on lablp those calls stall in steps of
+about 1 s. A rise held that way ran late, which caused the 4-of-16
+late hops of the first bring-up. FastLock runs now schedule their rises without
+REPORT_COMPLETION: each edge is recorded as <code class="docutils literal notranslate"><span class="pre">SCHEDULED</span></code> at its requested tick, and the run
+proves the edges fired on time from Tick’s late and overflow counters, which must not move.
+The completion window no longer limits the period. The validator still requires at least 1 s.
+Both lablp timing runs in the report used a 1.25 s period.</p></li>
+</ul>
+<p>The two example plans run at 15.36 MSPS with LOs near 2.4 GHz and a 1.25 s period. The period is
+not a whole second, so the hops sample several phases of the PPS second. Both plans include
+TX-only, RX-only and both-LO hops.</p>
+<p>Units: Tick ticks = µs × 50 (Tick runs at 50 MHz); hop controller SETTLE / CAPTURE /
+DRAIN_TIMEOUT = µs × 100 (its own 100 MHz <code class="docutils literal notranslate"><span class="pre">sys_cpu_clk</span></code>). The dry run prints both. A hop to slot k
+is a rise <code class="docutils literal notranslate"><span class="pre">mask</span> <span class="pre">0xF</span> <span class="pre">value</span> <span class="pre">0x8|k</span></code> and, one pulse later, a fall <code class="docutils literal notranslate"><span class="pre">mask</span> <span class="pre">0x8</span> <span class="pre">value</span> <span class="pre">0</span></code>.</p>
+</section>
+<section id="run-a-session">
+<span id="3-run-a-session"></span><h2>3. Run a session<a class="headerlink" href="#run-a-session" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">HOPCAP_OUT</span><span class="o">=</span><span class="nv">$PWD</span>/evidence/lablp-<span class="k">$(</span>date<span class="w"> </span>-u<span class="w"> </span>+%Y%m%dT%H%M%SZ<span class="k">)</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">HOPCAP_LABLP_BIN</span><span class="o">=</span>evidence/bitstream-a9-&lt;stamp&gt;/system_top.bin
+<span class="nb">export</span><span class="w"> </span><span class="nv">HOPCAP_TICK_MODULE</span><span class="o">=</span>build/lablp-modules/axi_timed_command_scheduler.ko
+<span class="nb">export</span><span class="w"> </span><span class="nv">HOPCAP_VRT49_MODULE</span><span class="o">=</span>build/lablp-modules/iio-vrt49-buffer.ko
+<span class="nb">export</span><span class="w"> </span><span class="nv">HOPCAP_PLAN</span><span class="o">=</span>examples/plans/adrv9361-loopback-8slot.json<span class="w">   </span><span class="c1"># optional (this is the default)</span>
+<span class="c1"># HOPCAP_LABLP_NO_RUN=1 stops after bring-up; HOPCAP_TARGET_PASSWORD overrides Kuiper's "analog"</span>
+python3<span class="w"> </span>examples/hardware/adrv9361_hopcap.py<span class="w"> </span>--inspect<span class="w">   </span><span class="c1"># offline: the exact adi-lg argv</span>
+python3<span class="w"> </span>examples/hardware/adrv9361_hopcap.py<span class="w"> </span>--run
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--run</span></code> does the following:</p>
+<ol class="arabic simple">
+<li><p>Checks nemo’s <code class="docutils literal notranslate"><span class="pre">enp7s0</span></code> (by MAC and driver). Its <code class="docutils literal notranslate"><span class="pre">{receiver-ip}/24</span></code> address is only reported
+here, because the NIC has carrier only while lablp is powered; the session’s <code class="docutils literal notranslate"><span class="pre">host_receiver</span></code>
+stage requires it once the SFP link is up. Artifact paths are made absolute.</p></li>
+<li><p>Records the place header. The rest of the listing is never kept, because it carries the power
+outlet’s token.</p></li>
+<li><p>Runs <code class="docutils literal notranslate"><span class="pre">adi-lg</span> <span class="pre">request</span> <span class="pre">--part</span> <span class="pre">adrv9361z7035</span> <span class="pre">--carrier</span> <span class="pre">adrv1crr-fmc</span> <span class="pre">--mode</span> <span class="pre">uri</span> <span class="pre">--power-down</span> <span class="pre">--run</span> <span class="pre">…</span></code>.
+Its output is filtered for tokens.</p></li>
+<li><p>Requires <code class="docutils literal notranslate"><span class="pre">lablp</span></code> released afterwards, and the run bundle to pass <code class="docutils literal notranslate"><span class="pre">verify_evidence.py</span> <span class="pre">run</span></code>.</p></li>
+</ol>
+<p>It takes no host lock: labgrid’s reservation serialises <code class="docutils literal notranslate"><span class="pre">lablp</span></code>, and <code class="docutils literal notranslate"><span class="pre">enp7s0</span></code> serves only this board.</p>
+<p>Inside the reservation, <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">hopcap.lab.lablp</span> <span class="pre">--evidence</span> <span class="pre">$HOPCAP_OUT</span></code> runs these stages
+against <code class="docutils literal notranslate"><span class="pre">IIO_URI</span></code>. Each stage’s result, or its error, is written to <code class="docutils literal notranslate"><span class="pre">session.json</span></code>.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage</p></th>
+<th class="head"><p>Does</p></th>
+<th class="head"><p>Fails when</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">connect</span></code></p></td>
+<td><p>root ssh (Kuiper’s password-only login, one askpass-authenticated master, run-local <code class="docutils literal notranslate"><span class="pre">known_hosts</span></code>)</p></td>
+<td><p>kernel is not <code class="docutils literal notranslate"><span class="pre">6.1.70-284114-g2e8908932dfd</span></code>, or a module’s vermagic differs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">push</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.bin</span></code>, <code class="docutils literal notranslate"><span class="pre">.dtbo</span></code>, both modules, the load script, each sha256-checked on the board</p></td>
+<td><p>a hash differs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">load</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scripts/lablp_hopcap_runtime_load.sh</span></code>: <strong>AD9517 OUT4 = 125 MHz and enabled first</strong>, then the same unbind / FPGA manager / rebind order as Tick’s validated lablp load, the overlay, both modules, <code class="docutils literal notranslate"><span class="pre">iiod</span></code> restart</p></td>
+<td><p>OUT4 does not read back <code class="docutils literal notranslate"><span class="pre">125000000</span></code>/<code class="docutils literal notranslate"><span class="pre">1</span></code>, FPGA manager not <code class="docutils literal notranslate"><span class="pre">operating</span></code>, overlay not <code class="docutils literal notranslate"><span class="pre">applied</span></code>, a device missing, the loaded <code class="docutils literal notranslate"><span class="pre">.bin</span></code> is not the pushed one</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">devices</span></code></p></td>
+<td><p>network IIO lists Tick, <code class="docutils literal notranslate"><span class="pre">vrt49_framer</span></code>, <code class="docutils literal notranslate"><span class="pre">ad9361-phy</span></code>, <code class="docutils literal notranslate"><span class="pre">cf-ad9361-lpc</span></code>, <code class="docutils literal notranslate"><span class="pre">cf-ad9361-dds-core-lpc</span></code></p></td>
+<td><p>a device is missing, or <code class="docutils literal notranslate"><span class="pre">time_tick_hz</span></code> is not 50000000</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">radio</span></code></p></td>
+<td><p>15.36 MSPS, RF bandwidth, manual RX gain, TX attenuation, TX1 DDS tone at <code class="docutils literal notranslate"><span class="pre">f_dds</span></code> (1 MHz)</p></td>
+<td><p>an attribute is missing or the rate reads back wrong</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rx_buffer</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">in_voltage0..3</span></code> and the <code class="docutils literal notranslate"><span class="pre">cf-ad9361-lpc</span></code> buffer on</p></td>
+<td><p>not exactly those four channels enabled</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">link</span></code></p></td>
+<td><p>framer UDP endpoint = <code class="docutils literal notranslate"><span class="pre">enp7s0</span></code> (applied, read back), PCS status at framer <code class="docutils literal notranslate"><span class="pre">0x78</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">resetdone</span></code> (bit 16) is 0, or the module is absent</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">host_receiver</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{receiver-ip}/24</span></code> on <code class="docutils literal notranslate"><span class="pre">enp7s0</span></code> on this host, now that the SFP has carrier</p></td>
+<td><p>the address does not appear within ~30 s</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">timebase</span></code></p></td>
+<td><p>time base on PPS source <code class="docutils literal notranslate"><span class="pre">tick</span></code>, LOCKED; measured beats per PPS; Tick epoch aligned (below)</p></td>
+<td><p>not locked, period outside the margin, or the alignment check fails</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run</span></code></p></td>
+<td><p>gated <code class="docutils literal notranslate"><span class="pre">run_live</span></code> with the plan; bundle in <code class="docutils literal notranslate"><span class="pre">$HOPCAP_OUT/run</span></code></p></td>
+<td><p>the run’s disposition is not <code class="docutils literal notranslate"><span class="pre">ok</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gapless</span></code></p></td>
+<td><p>the same plan with the hop controller disabled (continuous stream); hop landing times in <code class="docutils literal notranslate"><span class="pre">$HOPCAP_OUT/gapless</span></code></p></td>
+<td><p>a hop is unmeasured, or Tick’s late/overflow counters moved</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">HOPCAP_LABLP_MODE</span></code> picks <code class="docutils literal notranslate"><span class="pre">gated</span></code>, <code class="docutils literal notranslate"><span class="pre">gapless</span></code> or <code class="docutils literal notranslate"><span class="pre">both</span></code> (the HIL runner uses <code class="docutils literal notranslate"><span class="pre">both</span></code>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">adi-lg</span> <span class="pre">--power-down</span></code> powers the board off afterwards. That returns it to stock Kuiper.</p>
+<section id="why-all-four-rx-channels">
+<h3>Why all four RX channels<a class="headerlink" href="#why-all-four-rx-channels" title="Link to this heading"></a></h3>
+<p>The VRT tap and the time base count beats of <code class="docutils literal notranslate"><span class="pre">util_ad9361_adc_pack/packed_fifo_wr_en</span></code>.
+util_cpack2 packs only the enabled channels. With all four enabled (RX1 and RX2 I/Q), a beat is one
+sample instant, so beats arrive at fs and the overlay’s <code class="docutils literal notranslate"><span class="pre">adi,nominal-sps</span> <span class="pre">=</span> <span class="pre">15360000</span></code> holds. With
+one I/Q pair, each beat carries two samples: the beat rate halves to 7.68 MHz, and the tap forwards
+every other RX1 sample. The <code class="docutils literal notranslate"><span class="pre">timebase</span></code> stage reads <code class="docutils literal notranslate"><span class="pre">TB_PPS_PERIOD</span></code> and reports that case by name.
+Nobody reads the buffer: the DMA stalls once its blocks fill, but the packer keeps firing.</p>
+</section>
+</section>
+<section id="fastlock-bank">
+<span id="4-fastlock-bank"></span><h2>4. FastLock bank<a class="headerlink" href="#fastlock-bank" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">hopcap.fastlock.FastLockBank</span></code> loads the profiles in this order:</p>
+<ol class="arabic simple">
+<li><p>Turn the driver’s pin control off (<code class="docutils literal notranslate"><span class="pre">adi,{rx,tx}-fastlock-pincontrol-enable</span></code> = 0).</p></li>
+<li><p>For each slot k: set the RX LO, <code class="docutils literal notranslate"><span class="pre">fastlock_store</span> <span class="pre">k</span></code> on <code class="docutils literal notranslate"><span class="pre">altvoltage0</span></code>; set the TX LO,
+<code class="docutils literal notranslate"><span class="pre">fastlock_store</span> <span class="pre">k</span></code> on <code class="docutils literal notranslate"><span class="pre">altvoltage1</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fastlock_recall</span> <span class="pre">0</span></code> on both.</p></li>
+<li><p>Check that <code class="docutils literal notranslate"><span class="pre">0x25A</span></code> and <code class="docutils literal notranslate"><span class="pre">0x29A</span></code> read mode enable, profile 0, pin select off.</p></li>
+</ol>
+<p><code class="docutils literal notranslate"><span class="pre">run_live</span></code> then has Tick park all four GPIO bits low (CTRL_IN code 0 = profile 0). Only after that
+does it set Profile Pin Select, with a board-side read-modify-write of D1|D0 in both registers
+through the PHY’s debugfs <code class="docutils literal notranslate"><span class="pre">direct_reg_access</span></code>, read back. Teardown clears D1 again.</p>
+<p>Two rules hold once pin select is on:</p>
+<ul class="simple">
+<li><p>No LO write and no recall: the driver rewrites the setup registers on either.</p></li>
+<li><p>The driver’s cached <code class="docutils literal notranslate"><span class="pre">frequency</span></code> readback is never taken as evidence of a hop. It reports what
+the host last wrote, not what a pin recall selected, so each edge’s <code class="docutils literal notranslate"><span class="pre">readback_hz</span></code> is null.</p></li>
+</ul>
+</section>
+<section id="vrt-time-tick-time">
+<span id="5-vrt-time--tick-time"></span><h2>5. VRT time = Tick time<a class="headerlink" href="#vrt-time-tick-time" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">tick_pps_gen</span></code> on the Tick clock drives both Tick’s <code class="docutils literal notranslate"><span class="pre">pps_in</span></code> and the time base’s PPS source
+<code class="docutils literal notranslate"><span class="pre">&quot;tick&quot;</span></code>. Its period is exactly 50,000,000 Tick ticks.</p>
+<p><code class="docutils literal notranslate"><span class="pre">hopcap.timebase.TickAligner</span></code> aligns the two clocks in one board-side shell command, so no network
+round trip sits inside the window:</p>
+<ol class="arabic simple">
+<li><p>Require the time base LOCKED on <code class="docutils literal notranslate"><span class="pre">tick</span></code> and Tick’s queue empty.</p></li>
+<li><p>Wait for <code class="docutils literal notranslate"><span class="pre">v49_tb_seconds</span></code> to change. An edge has just passed.</p></li>
+<li><p>Write Tick <code class="docutils literal notranslate"><span class="pre">time_epoch_ticks</span> <span class="pre">=</span> <span class="pre">N</span> <span class="pre">×</span> <span class="pre">50e6</span></code>, Tick <code class="docutils literal notranslate"><span class="pre">arm_time_next_pps</span> <span class="pre">=</span> <span class="pre">1</span></code> and framer
+<code class="docutils literal notranslate"><span class="pre">v49_tb_seconds</span> <span class="pre">=</span> <span class="pre">N</span></code>, back to back.</p></li>
+<li><p>After the next edge, read framer seconds, Tick <code class="docutils literal notranslate"><span class="pre">current_time_ticks</span></code>, framer seconds again.
+When the two seconds reads agree, require <code class="docutils literal notranslate"><span class="pre">ticks</span> <span class="pre">//</span> <span class="pre">50e6</span> <span class="pre">==</span> <span class="pre">seconds</span></code> and <code class="docutils literal notranslate"><span class="pre">time_aligned</span> <span class="pre">==</span> <span class="pre">1</span></code>.</p></li>
+</ol>
+<p><strong>Race window:</strong> the three writes must land between the same two edges. They take microseconds.
+The window is lost only if the shell is preempted for the rest of the second, and then step 4
+sees the two counters a second apart and fails. The two PPS consumers synchronise the pulse with
+different latencies (Tick’s flops on the Tick clock, the time base’s synchroniser on the AD9361
+data clock). That offset is constant per image and lands in the fixed hop latency.</p>
+<p><strong>Sub-second time:</strong> the PPS comes from the PS crystal, the sample beats from the AD9361’s own
+reference. The framer stamps the fraction as <code class="docutils literal notranslate"><span class="pre">floor(k</span> <span class="pre">×</span> <span class="pre">q</span> <span class="pre">/</span> <span class="pre">2^32)</span></code> ps after the edge, where <code class="docutils literal notranslate"><span class="pre">k</span></code>
+is the beat count since the edge and <code class="docutils literal notranslate"><span class="pre">q</span></code> the nominal <code class="docutils literal notranslate"><span class="pre">ps_per_sample_q32</span></code>. At a 40 ppm offset,
+reading <code class="docutils literal notranslate"><span class="pre">k</span></code> at the nominal rate is 40 µs off by the end of the second.
+<code class="docutils literal notranslate"><span class="pre">hopcap.timebase.vrt_to_tick_ticks(sec,</span> <span class="pre">frac_ps,</span> <span class="pre">tick_hz=…,</span> <span class="pre">ps_per_sample_q32=…,</span> <span class="pre">beats_per_pps=…)</span></code>
+therefore:</p>
+<ul class="simple">
+<li><p>inverts the fraction exactly to <code class="docutils literal notranslate"><span class="pre">k</span></code>;</p></li>
+<li><p>returns <code class="docutils literal notranslate"><span class="pre">sec</span> <span class="pre">×</span> <span class="pre">50e6</span> <span class="pre">+</span> <span class="pre">k</span> <span class="pre">×</span> <span class="pre">50e6</span> <span class="pre">/</span> <span class="pre">beats_per_pps</span></code>, using the <strong>measured</strong> <code class="docutils literal notranslate"><span class="pre">TB_PPS_PERIOD</span></code>
+(framer register <code class="docutils literal notranslate"><span class="pre">0x60</span></code>, MMIO only).</p></li>
+</ul>
+<p>The run records that register before and after the hops (<code class="docutils literal notranslate"><span class="pre">time_base.pps_period_before/after</span></code> in
+the manifest).</p>
+</section>
+<section id="a-run-by-hand">
+<span id="6-a-run-by-hand"></span><h2>6. A run by hand<a class="headerlink" href="#a-run-by-hand" title="Link to this heading"></a></h2>
+<p>Inside a reservation (for example <code class="docutils literal notranslate"><span class="pre">adi-lg</span> <span class="pre">request</span> <span class="pre">…</span> <span class="pre">--mode</span> <span class="pre">uri</span> <span class="pre">--run</span> <span class="pre">&quot;$SHELL&quot;</span></code>), after a
+<code class="docutils literal notranslate"><span class="pre">HOPCAP_LABLP_NO_RUN=1</span></code> session has brought the board up:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>hopcap<span class="w"> </span>run<span class="w"> </span>--plan<span class="w"> </span>examples/plans/adrv9361-loopback-3slot.json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--iio-uri<span class="w"> </span><span class="s2">"</span><span class="nv">$IIO_URI</span><span class="s2">"</span><span class="w"> </span>--target<span class="w"> </span><span class="s2">"root@</span><span class="si">${</span><span class="nv">IIO_URI</span><span class="p">#ip:</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>--out<span class="w"> </span>evidence/lablp-manual
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--platform</span> <span class="pre">adrv9361</span></code> is implied by the plan’s <code class="docutils literal notranslate"><span class="pre">platform</span></code> key. The receiver binds
+<code class="docutils literal notranslate"><span class="pre">{receiver-ip}:4991</span></code> (nemo <code class="docutils literal notranslate"><span class="pre">enp7s0</span></code>), the framer sends from <code class="docutils literal notranslate"><span class="pre">{framer-ip}</span></code>, and ssh uses
+<code class="docutils literal notranslate"><span class="pre">HOPCAP_TARGET_PASSWORD</span></code> (default <code class="docutils literal notranslate"><span class="pre">analog</span></code>).</p>
+</section>
+<section id="prove-the-hops-hil">
+<span id="7-prove-the-hops-hil"></span><h2>7. Prove the hops (HIL)<a class="headerlink" href="#prove-the-hops-hil" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>scripts/run_lablp_hopcap_hil.sh<span class="w"> </span>--bin<span class="w"> </span>&lt;system_top.bin&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--tick-module<span class="w"> </span>build/lablp-modules/axi_timed_command_scheduler.ko<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--vrt49-module<span class="w"> </span>build/lablp-modules/iio-vrt49-buffer.ko<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--evidence-dir<span class="w"> </span>evidence/lablp-hil<span class="w"> </span>--boots<span class="w"> </span><span class="m">3</span>
+</pre></div>
+</div>
+<p>Each boot is a separate <code class="docutils literal notranslate"><span class="pre">adi-lg</span> <span class="pre">request</span> <span class="pre">--power-down</span></code> session: a cold power-up, the runtime load,
+then a gated and a gapless run of the 8-slot loopback plan. The plan moves the RX LO only, the TX
+LO only, or both, on different edges. TX1 carries a DDS tone at <code class="docutils literal notranslate"><span class="pre">f_dds</span></code>, so the RX sees it at
+<code class="docutils literal notranslate"><span class="pre">tx_lo</span> <span class="pre">−</span> <span class="pre">rx_lo</span> <span class="pre">+</span> <span class="pre">f_dds</span></code>, and each slot has its own tone. Then
+<code class="docutils literal notranslate"><span class="pre">tests/hardware/test_hw_adrv9361.py</span></code> checks the evidence of every boot:</p>
+<ul class="simple">
+<li><p><strong>Gapless: hops land at their Tick timestamps.</strong></p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">hopcap.hoptiming</span></code> maps every sample to Tick time. It uses each second’s measured length,
+because the AD9361 and the Tick clock are independent oscillators.</p></li>
+<li><p>For each edge it finds where the new slot’s tone overtakes the old one, in a 64-sample
+window. The hop’s latency is that crossing minus the edge’s scheduled Tick tick.</p></li>
+<li><p>Every hop must fall in the image’s window in <code class="docutils literal notranslate"><span class="pre">tests/hardware/adrv9361_hop_timing.json</span></code>, and
+so must each kind’s minimum and maximum.</p></li>
+<li><p>Before every edge the old tone must dominate by at least 10 dB, so no hop is early.</p></li>
+<li><p>Half-way between edges the current slot’s tone must still dominate, so no hop happens
+without an edge.</p></li>
+<li><p>Tick’s late and overflow counters and the tap’s drop counter must not move.</p></li>
+</ul>
+</li>
+<li><p><strong>Gated: Contexts and windows.</strong></p>
+<ul>
+<li><p>Each Context carries its slot’s RX LO, epochs advance by one, and nothing is superseded.</p></li>
+<li><p>Each window holds the full capture.</p></li>
+<li><p>Each window’s FFT peak is its slot’s tone, which proves the RX and the TX profile both
+switched.</p></li>
+</ul>
+</li>
+<li><p><strong>Across boots:</strong> the per-boot mean latencies agree to within <code class="docutils literal notranslate"><span class="pre">boot_spread_ns</span></code>.</p></li>
+</ul>
+<p><strong>What the latency is.</strong></p>
+<ul class="simple">
+<li><p>The path is: Tick edge → CTRL_IN IOB register (one 20 ns tick, deterministic) → AD9361
+FastLock profile load and synthesizer settling → RX digital filters.</p></li>
+<li><p>Measured on lablp over 4 boots × 16 hops: 2.4–11.7 µs, with per-boot means of 4.0–6.4 µs.
+In the CI runs since then, every hop fell between 2.2 and 13.4 µs. See the
+<a class="reference internal" href="../reports/2026-11-26-lablp-hop-timing.html"><span class="std std-doc">2026-11-26 report</span></a>.</p></li>
+<li><p>The spread is synthesizer settling: the same transitions are slow on every boot. It is not
+jitter in when the hop command fires.</p></li>
+<li><p>The window catches a hop scheduled at the wrong time. It would also have caught the
+0.03–0.23 s offset the time base showed before <code class="docutils literal notranslate"><span class="pre">tap_accept</span></code>.</p></li>
+</ul>
+<p><strong>Why <code class="docutils literal notranslate"><span class="pre">tap_accept</span></code>.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">vrt49_sample_tap</span></code> never stalls its source. It drops beats while the framer cannot take them,
+for example while the link comes up.</p></li>
+<li><p>The framer stamps from the beats it consumed, while the time base counted the tap’s input. A
+drop therefore made every later stamp late.</p></li>
+<li><p>The framer’s resync (lag above 65,536 beats) then re-anchored at an arbitrary phase: gated
+windows sat a constant −0.03…−0.23 s off Tick, and gapless runs 0–16 µs off.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hdl/tap_accept</span></code> feeds the time base one pulse per beat the tap accepted, so both sides count
+the same beats.</p></li>
+</ul>
+<p>To re-measure a recording with changed analysis, keep its spool (<code class="docutils literal notranslate"><span class="pre">HOPCAP_KEEP_SPOOL=1</span></code>; gapless
+spools are about 1.6 GB and are deleted by default), then run
+<code class="docutils literal notranslate"><span class="pre">scripts/reanalyse_gapless.py</span> <span class="pre">&lt;run&gt;/gapless</span></code>.</p>
+<p>CI: <code class="docutils literal notranslate"><span class="pre">.github/workflows/hw-test-adrv9361.yml</span></code> builds the bitstream and modules on nemo, then runs
+the three-boot HIL. It runs on dispatch, weekly, or on a pull request from a branch of this
+repository once a maintainer adds the <code class="docutils literal notranslate"><span class="pre">hw-test</span></code> label.</p>
+</section>
+<section id="troubleshooting">
+<h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h2>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Symptom</p></th>
+<th class="head"><p>Cause</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">resetdone</span> <span class="pre">(framer</span> <span class="pre">0x78[16])</span> <span class="pre">is</span> <span class="pre">0</span></code></p></td>
+<td><p>The SFP reference: AD9517 OUT4 must be 125 MHz and enabled before the PL load (<code class="docutils literal notranslate"><span class="pre">runtime-load.log</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">measured</span> <span class="pre">7680000</span> <span class="pre">beats</span> <span class="pre">per</span> <span class="pre">PPS</span></code></p></td>
+<td><p>Only one RX I/Q pair is enabled (see above).</p></td>
+</tr>
+<tr class="row-even"><td><p>time base never LOCKED in strict mode</p></td>
+<td><p>No beats at all (buffer off), or PPS source not <code class="docutils literal notranslate"><span class="pre">tick</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Tick</span> <span class="pre">time</span> <span class="pre">…</span> <span class="pre">but</span> <span class="pre">framer</span> <span class="pre">second</span> <span class="pre">…</span></code></p></td>
+<td><p>The alignment straddled an edge. Rerun the session.</p></td>
+</tr>
+<tr class="row-even"><td><p>module refused by the kernel</p></td>
+<td><p>vermagic: rebuild with <code class="docutils literal notranslate"><span class="pre">build_lablp_modules.sh</span></code> against the 2023_r2_p1 checkout.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+
+          </div>
+              <div class="related">
+                &nbsp;
+    <a href="tron-nemo-runbook.html" title="Previous document (Alt+Shift+LeftArrow)" class="prev">tron / nemo runbook</a>
+    <a href="decode-and-replay.html" title="Next document (Alt+Shift+RightArrow)" class="next">Decode a spool again</a>
+              </div>
+          
+        </div>
+      </div>
+  </div>
+
+  <label id="cancel-area-show-toc" for="input-show-toc"></label>
+  <label id="cancel-area-show-localtoc" for="input-show-localtoc"></label>
+    <footer>
+      &#169;
+      
+      |
+      Made with <a href="https://www.sphinx-doc.org/">Sphinx</a>
+      &amp; <a href="https://github.com/analogdevicesinc/doctools">Doctools</a>
+      
+    </footer>
+  </body>
+</html>

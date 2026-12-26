@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Result: 4/4 hardware tests pass, 5/5 hops ok, and every IF Data packet now carries a sample-exact VRT timestamp from the framer’s PPS time base. Before this, every timestamp hopcap received was 0 (run 7, and vrt49’s Phase 0 DPDK runs on the same image)." name="description" />
+
+    <title>Real VRT timestamps on tron — 2026-10-25 &#8212; hopcap 0.1.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/app.min.css?v=081d7bdb" />
+    <link rel="stylesheet" type="text/css" href="../_static/mermaid.css?v=dac09d8f" />
+    <script async="async" src="../_static/app.umd.js?v=6d6e615b"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="ADRV9361-Z7035 hops land on their Tick timestamps — 2026-11-26" href="2026-11-26-lablp-hop-timing.html" />
+    <link rel="prev" title="tron first composite run — 2026-10-23" href="2026-10-23-tron-first-run.html" />
+   
+  
+  
+  
+  <meta name="repository" content="hopcap">
+  <meta name="version" content="">
+  
+    <meta name="page_source_suffix" content=".md">
+  
+  
+  
+
+
+<style>
+  body {
+    
+  }
+
+  body.dark {
+    
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not(.light) {
+      
+    }
+  }
+</style>
+  </head>
+  
+    <body>
+  
+  <input type="checkbox" id="input-show-toc">
+  <input type="checkbox" id="input-show-localtoc">
+  <input type="checkbox" id="input-show-repotoc">
+
+  
+  <div class="search-area">
+    <form action="" method="get">
+      <input type="text" name="q" aria-labelledby="search-documentation" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="search" placeholder="Search"/>
+      <button class="icon"></button>
+    </form>
+  </div>
+  
+
+  <header>
+    <div id="left">
+      <label id="show-sidebar" class="icon" for="input-show-toc" title="Show/hide index"></label>
+    </div>
+    <div id="right">
+      <span>
+        <a id="logo-org" href="https://developer.analog.com/" aria-label="Analog Devices Inc. landing page"></a>
+        <div class="vertical-divider"></div>
+        
+        <label id="show-repotoc" for="input-show-repotoc" title="Show/hide docs">Documentation</label>
+        
+        <a id="logo" href="../index.html">
+          <div>hopcap</div>
+        </a>
+      </span>
+      <span class="reverse">
+        <label id="show-localtoc" class="icon" for="input-show-localtoc" title="Show/hide contents"></label>
+      </span>
+    </div>
+  </header>
+
+
+  <div class="repotoc-tree overlay">
+    <root/>
+
+  </div>
+    <div class="localtoc">
+      <div class="tocwrapper">
+        <div class="header localtoc-header">
+          <a id="scroll-up" href="#top-anchor" title="Back to top"></a>
+        </div>
+        <nav>
+          <ul>
+<li><a class="reference internal" href="#">Real VRT timestamps on tron — 2026-10-25</a><ul>
+<li><a class="reference internal" href="#cause">Cause</a></li>
+<li><a class="reference internal" href="#fix">Fix</a></li>
+<li><a class="reference internal" href="#results">Results</a></li>
+<li><a class="reference internal" href="#boot">Boot</a></li>
+<li><a class="reference internal" href="#evidence">Evidence</a></li>
+</ul>
+</li>
+</ul>
+
+        </nav>
+      </div>
+    </div>
+
+  
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+    <a id="no-logo" href="../index.html">
+      hopcap
+    </a><input id="input-switch-toc" type="checkbox">
+<label id="show-repotoc" for="input-switch-toc">
+All content
+</label>
+<label id="show-toc" for="input-switch-toc">
+Content on this topic
+</label>
+<div class="repotoc-tree">
+  <root/>
+
+</div>
+<div class="toc-tree">
+  <p class="caption" role="heading">
+  <span class="caption-text">The example</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../example.html">The example: hard-timed FHM hop, settled and gated capture, hop frequency in Context</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Tutorials</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/dry-run.html">Compile a plan offline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/first-hardware-run.html">First hardware run</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">How-to</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/build.html">Build the bitstream and boot set</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/reproduce-hardware-results.html">Reproduce the hardware results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/tron-nemo-runbook.html">tron / nemo runbook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/adrv9361-lablp.html">Run on the ADRV9361-Z7035 (lablp)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/decode-and-replay.html">Decode a spool again</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/measure-settle.html">Measure the Talise hop settle time</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reference</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/hopctrl-registers.html"><code class="docutils literal notranslate"><span class="pre">vrt49_fhm_hop_ctrl</span></code> registers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/manifest-schema.html"><code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> (hopcap-manifest/v1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/requirements-traceability.html">DataX radar-tracking requirements this example exercises</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Explanation</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/fhm-pipeline.html">The Talise FHM pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/pps.html">Tick’s 1PPS: external with a Corundum fallback</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/loss-accounting.html">Loss accounting</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reports</span>
+</p>
+
+<ul class="current">
+<li class="toctree-l1 current"><input class="toctree-collapse" type="checkbox" name="toctree-collapse-1" id="toctree-collapse-1" checked=""/><div class="collapse"><a class="reference internal" href="index.html">Reports</a><label for="toctree-collapse-1"><div class="icon"></div></label></div><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="2026-10-23-tron-first-run.html">tron first composite run — 2026-10-23</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Real VRT timestamps on tron — 2026-10-25</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2026-11-26-lablp-hop-timing.html">ADRV9361-Z7035 hops land on their Tick timestamps — 2026-11-26</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2026-11-30-lablp-vrt-timestamps.html">ADRV9361-Z7035 VRT timestamps are sample-exact in every gated window — 2026-11-30</a></li>
+</ul>
+</li>
+</ul>
+
+
+</div>
+        </div>
+      </div>
+
+  <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper" id="top-anchor">
+          <div class="body-header">
+  <nav class="breadcrumb"><ol><li><a href="index.html">Reports</a></li></ol></nav>
+</div>
+          <div class="body" role="main">
+            
+  <section id="real-vrt-timestamps-on-tron-2026-10-25">
+<span id="real-vrt-timestamps-on-tron--2026-10-25"></span><h1>Real VRT timestamps on tron — 2026-10-25<a class="headerlink" href="#real-vrt-timestamps-on-tron-2026-10-25" title="Link to this heading"></a></h1>
+<p><strong>Result:</strong> 4/4 hardware tests pass, 5/5 hops <code class="docutils literal notranslate"><span class="pre">ok</span></code>, and every IF Data packet now carries a
+sample-exact VRT timestamp from the framer’s PPS time base. Before this, every timestamp hopcap
+received was 0 (run 7, and vrt49’s Phase 0 DPDK runs on the same image).</p>
+<p><strong>Image:</strong> bitstream attempt 3 (<code class="docutils literal notranslate"><span class="pre">e77d095f…</span></code>) and the boot set built from its XSA (Image
+<code class="docutils literal notranslate"><span class="pre">11478997…</span></code>, system.dtb <code class="docutils literal notranslate"><span class="pre">100d7034…</span></code>), booted over JTAG. <strong>Plan:</strong> <code class="docutils literal notranslate"><span class="pre">band-2400-2500-4slot-slow</span></code>
+(200 ms period, 200 µs settle, 1 ms capture), 5 edges. <strong>Host:</strong> nemo, kernel receiver
+(<code class="docutils literal notranslate"><span class="pre">udp_spool</span></code>), XL710 ring 8160. <strong>hopcap:</strong> <code class="docutils literal notranslate"><span class="pre">147bc66</span></code>.</p>
+<section id="cause">
+<h2>Cause<a class="headerlink" href="#cause" title="Link to this heading"></a></h2>
+<p>The framer stamps packets from its PPS time base only while <code class="docutils literal notranslate"><span class="pre">v49_tb_mode</span></code> is enabled. vrt49’s
+ZU11EG overlay boots it disabled (<code class="docutils literal notranslate"><span class="pre">adi,timebase-start-disabled</span></code>), so timestamping stays opt-in,
+and hopcap never enabled it. With it disabled the framer stamps every packet from its legacy TS
+registers, which are 0. On this run the state found at connect confirmed it: <code class="docutils literal notranslate"><span class="pre">v49_tb_mode</span></code> 0
+while the time base itself was already LOCKED to Corundum’s PPS and counting (seconds 85).</p>
+</section>
+<section id="fix">
+<h2>Fix<a class="headerlink" href="#fix" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">framer.configure()</span></code> arms the time base while the framer is still disabled, in the order vrt49’s
+Corundum PPS hardware test uses (<code class="docutils literal notranslate"><span class="pre">ee31887</span></code>):</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">v49_tb_mode</span> <span class="pre">=</span> <span class="pre">0</span></code>: the PPS source cannot change while timestamps are enabled (<code class="docutils literal notranslate"><span class="pre">EBUSY</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">v49_tb_pps_source</span> <span class="pre">=</span> <span class="pre">corundum</span></code>, then clear the resync sticky bit.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">v49_tb_seconds</span> <span class="pre">=</span> </code> the next host UTC second; it loads at the next PPS edge.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">v49_tb_mode</span> <span class="pre">=</span> <span class="pre">3</span></code> (enable + strict: no data while unlocked).</p></li>
+<li><p>Wait for the seconds counter to move. Its first new value must be the armed second, and the
+time base must be LOCKED, or the run stops before the radio is touched.</p></li>
+</ol>
+<p><code class="docutils literal notranslate"><span class="pre">hopcap.stamps</span></code> then checks every step between consecutive IF Data packets of a capture against
+the sample count: <code class="docutils literal notranslate"><span class="pre">floor(360</span> <span class="pre">×</span> <span class="pre">q</span> <span class="pre">/</span> <span class="pre">2^32)</span></code> ps or 1 ps more, with <code class="docutils literal notranslate"><span class="pre">q</span></code> = <code class="docutils literal notranslate"><span class="pre">v49_tb_ps_per_sample_q32</span></code>.
+The manifest records the time base before arming, after arming and after the run (<code class="docutils literal notranslate"><span class="pre">time_base</span></code>,
+see the <a class="reference internal" href="../reference/manifest-schema.html"><span class="std std-doc">manifest schema</span></a>). The hardware test fails on zero
+stamps, step errors, lost lock, a synthetic PPS edge or a resync.</p>
+</section>
+<section id="results">
+<h2>Results<a class="headerlink" href="#results" title="Link to this heading"></a></h2>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Check</p></th>
+<th class="head"><p>Result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Arm</p></td>
+<td><p>second 1792978908 (2026-10-26T01:41:48Z) loaded at the next edge; mode 3, LOCKED, source <code class="docutils literal notranslate"><span class="pre">corundum</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>After the run</p></td>
+<td><p>LOCKED, 0 missed edges, resync sticky clear</p></td>
+</tr>
+<tr class="row-even"><td><p>Timestamps</p></td>
+<td><p>3,415 IF Data packets, 0 zero stamps; 3,410/3,410 steps sample-exact, 0 errors, 0 non-increasing</p></td>
+</tr>
+<tr class="row-odd"><td><p>Hops</p></td>
+<td><p>5/5 <code class="docutils literal notranslate"><span class="pre">ok</span></code>; 683 packets and 245,880 samples each, 0 gaps; Context frequency == plan == Talise readback</p></td>
+</tr>
+<tr class="row-even"><td><p>Span inside a hop</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">last_sample_ps</span> <span class="pre">−</span> <span class="pre">first_sample_ps</span></code> = 1,000,484,212 ps on every hop = 245,879 samples at 245.76 MSPS</p></td>
+</tr>
+<tr class="row-odd"><td><p>Loss</p></td>
+<td><p>framer 3,420 forwarded, 0 dropped; NIC <code class="docutils literal notranslate"><span class="pre">rx_missed_errors</span></code> 0; 0 <code class="docutils literal notranslate"><span class="pre">pkt_count</span></code> gaps</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Report-only observations:</p>
+<ul class="simple">
+<li><p><strong>VRT against Tick spacing.</strong> Consecutive hops are 200 ms apart on Tick. Their VRT first-sample
+spacing is longer by 1.63, 1.60 and 1.50 µs for hops 1 to 4, about 8 ppm. Corundum’s PTP PPS
+and Tick’s clock come from different oscillators, so this drift is expected. It is the only
+cross-check between the two clocks; nothing maps one onto the other.</p></li>
+<li><p><strong>The priming hop</strong> (0 → 1) is 62.8 µs longer than Tick’s spacing. Not yet explained.</p></li>
+<li><p><strong>No PPS edge fell inside a 1 ms capture</strong> this run, so the step across a PPS re-anchor is
+covered by unit tests only.</p></li>
+</ul>
+<p>What the timestamps mean: seconds are the host’s UTC at arm (±1 s), and the sub-second phase is
+Corundum’s free-running PTP PPS. They are sample-coherent within and across hops, not GNSS UTC.</p>
+</section>
+<section id="boot">
+<h2>Boot<a class="headerlink" href="#boot" title="Link to this heading"></a></h2>
+<p>tron stopped booting from SD on 2026-10-25: two SD power-ons printed nothing on the console for
+300 s, while vrt49’s Corundum CI booted the same board over JTAG between them. The SD card’s
+stock files were unchanged (BOOT.BIN <code class="docutils literal notranslate"><span class="pre">5d4dc4e8…</span></code>). The launcher now defaults to JTAG
+(<code class="docutils literal notranslate"><span class="pre">scripts/run-tron-hopcap.sh</span> <span class="pre">--boot</span> <span class="pre">jtag</span></code>): <code class="docutils literal notranslate"><span class="pre">system_top.bit</span></code> and <code class="docutils literal notranslate"><span class="pre">psu_init.tcl</span></code> come from the
+build’s XSA, and the kernel and DTB are staged beside the stock files. The first failed SD boot
+also showed that the session left tron powered after a failed boot; that is fixed (<code class="docutils literal notranslate"><span class="pre">9a6eab1</span></code>),
+and the second failed boot powered the board off.</p>
+<p><em>2026-10-26:</em> the default is now <code class="docutils literal notranslate"><span class="pre">--boot</span> <span class="pre">auto</span></code>, which follows the place’s <code class="docutils literal notranslate"><span class="pre">boot-mode</span></code> tag (jtag
+when unset, as today). SD boot stays supported for an SD-strapped board (<code class="docutils literal notranslate"><span class="pre">boot-mode=sd</span></code>).</p>
+</section>
+<section id="evidence">
+<h2>Evidence<a class="headerlink" href="#evidence" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">nemo:~/hopcap-artifacts/tsfix-20261025-2130/</span></code>: <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> (with <code class="docutils literal notranslate"><span class="pre">time_base</span></code>), spool,
+SigMF, JUnit, <code class="docutils literal notranslate"><span class="pre">board-session.json</span></code>, <code class="docutils literal notranslate"><span class="pre">jtag-inputs.txt</span></code> (bitstream, psu_init and XSA hashes).
+<code class="docutils literal notranslate"><span class="pre">verify_evidence.py</span> <span class="pre">run</span></code> passed. The two failed SD attempts are <code class="docutils literal notranslate"><span class="pre">tsfix-20261025-2051/</span></code> and
+<code class="docutils literal notranslate"><span class="pre">tsfix-20261025-2114/</span></code>.</p>
+</section>
+</section>
+
+
+          </div>
+              <div class="related">
+                &nbsp;
+    <a href="2026-10-23-tron-first-run.html" title="Previous document (Alt+Shift+LeftArrow)" class="prev">tron first composite run — 2026-10-23</a>
+    <a href="2026-11-26-lablp-hop-timing.html" title="Next document (Alt+Shift+RightArrow)" class="next">ADRV9361-Z7035 hops land on their Tick timestamps — 2026-11-26</a>
+              </div>
+          
+        </div>
+      </div>
+  </div>
+
+  <label id="cancel-area-show-toc" for="input-show-toc"></label>
+  <label id="cancel-area-show-localtoc" for="input-show-localtoc"></label>
+    <footer>
+      &#169;
+      
+      |
+      Made with <a href="https://www.sphinx-doc.org/">Sphinx</a>
+      &amp; <a href="https://github.com/analogdevicesinc/doctools">Doctools</a>
+      
+    </footer>
+  </body>
+</html>

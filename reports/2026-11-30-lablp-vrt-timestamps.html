@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Result: 22/22 hardware tests pass over 3 fresh boots on place lablp. On every boot the vrt49 time base was LOCKED before the stream and still LOCKED after it, no PPS was missed and nothing resynced, and every timestamp step inside the gated capture windows was sample-exact: 3,936 steps per boot, 0 errors. This is the same check the ADRV9009-ZU11EG reference makes on its gated run (2026-10-25 report), and it is what moves timestamps on this board to validated in support.json." name="description" />
+
+    <title>ADRV9361-Z7035 VRT timestamps are sample-exact in every gated window — 2026-11-30 &#8212; hopcap 0.1.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/app.min.css?v=081d7bdb" />
+    <link rel="stylesheet" type="text/css" href="../_static/mermaid.css?v=dac09d8f" />
+    <script async="async" src="../_static/app.umd.js?v=6d6e615b"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="prev" title="ADRV9361-Z7035 hops land on their Tick timestamps — 2026-11-26" href="2026-11-26-lablp-hop-timing.html" />
+   
+  
+  
+  
+  <meta name="repository" content="hopcap">
+  <meta name="version" content="">
+  
+    <meta name="page_source_suffix" content=".md">
+  
+  
+  
+
+
+<style>
+  body {
+    
+  }
+
+  body.dark {
+    
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not(.light) {
+      
+    }
+  }
+</style>
+  </head>
+  
+    <body>
+  
+  <input type="checkbox" id="input-show-toc">
+  <input type="checkbox" id="input-show-localtoc">
+  <input type="checkbox" id="input-show-repotoc">
+
+  
+  <div class="search-area">
+    <form action="" method="get">
+      <input type="text" name="q" aria-labelledby="search-documentation" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="search" placeholder="Search"/>
+      <button class="icon"></button>
+    </form>
+  </div>
+  
+
+  <header>
+    <div id="left">
+      <label id="show-sidebar" class="icon" for="input-show-toc" title="Show/hide index"></label>
+    </div>
+    <div id="right">
+      <span>
+        <a id="logo-org" href="https://developer.analog.com/" aria-label="Analog Devices Inc. landing page"></a>
+        <div class="vertical-divider"></div>
+        
+        <label id="show-repotoc" for="input-show-repotoc" title="Show/hide docs">Documentation</label>
+        
+        <a id="logo" href="../index.html">
+          <div>hopcap</div>
+        </a>
+      </span>
+      <span class="reverse">
+        <label id="show-localtoc" class="icon" for="input-show-localtoc" title="Show/hide contents"></label>
+      </span>
+    </div>
+  </header>
+
+
+  <div class="repotoc-tree overlay">
+    <root/>
+
+  </div>
+    <div class="localtoc">
+      <div class="tocwrapper">
+        <div class="header localtoc-header">
+          <a id="scroll-up" href="#top-anchor" title="Back to top"></a>
+        </div>
+        <nav>
+          <ul>
+<li><a class="reference internal" href="#">ADRV9361-Z7035 VRT timestamps are sample-exact in every gated window — 2026-11-30</a><ul>
+<li><a class="reference internal" href="#what-is-checked">What is checked</a></li>
+<li><a class="reference internal" href="#results">Results</a></li>
+<li><a class="reference internal" href="#known-issue-the-packet-after-a-pps-edge-in-gapless-capture">Known issue: the packet after a PPS edge in gapless capture</a></li>
+</ul>
+</li>
+</ul>
+
+        </nav>
+      </div>
+    </div>
+
+  
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+    <a id="no-logo" href="../index.html">
+      hopcap
+    </a><input id="input-switch-toc" type="checkbox">
+<label id="show-repotoc" for="input-switch-toc">
+All content
+</label>
+<label id="show-toc" for="input-switch-toc">
+Content on this topic
+</label>
+<div class="repotoc-tree">
+  <root/>
+
+</div>
+<div class="toc-tree">
+  <p class="caption" role="heading">
+  <span class="caption-text">The example</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../example.html">The example: hard-timed FHM hop, settled and gated capture, hop frequency in Context</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Tutorials</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/dry-run.html">Compile a plan offline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/first-hardware-run.html">First hardware run</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">How-to</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/build.html">Build the bitstream and boot set</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/reproduce-hardware-results.html">Reproduce the hardware results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/tron-nemo-runbook.html">tron / nemo runbook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/adrv9361-lablp.html">Run on the ADRV9361-Z7035 (lablp)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/decode-and-replay.html">Decode a spool again</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/measure-settle.html">Measure the Talise hop settle time</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reference</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/hopctrl-registers.html"><code class="docutils literal notranslate"><span class="pre">vrt49_fhm_hop_ctrl</span></code> registers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/manifest-schema.html"><code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> (hopcap-manifest/v1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/requirements-traceability.html">DataX radar-tracking requirements this example exercises</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Explanation</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/fhm-pipeline.html">The Talise FHM pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/pps.html">Tick’s 1PPS: external with a Corundum fallback</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/loss-accounting.html">Loss accounting</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reports</span>
+</p>
+
+<ul class="current">
+<li class="toctree-l1 current"><input class="toctree-collapse" type="checkbox" name="toctree-collapse-1" id="toctree-collapse-1" checked=""/><div class="collapse"><a class="reference internal" href="index.html">Reports</a><label for="toctree-collapse-1"><div class="icon"></div></label></div><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="2026-10-23-tron-first-run.html">tron first composite run — 2026-10-23</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2026-10-25-tron-vrt-timestamps.html">Real VRT timestamps on tron — 2026-10-25</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2026-11-26-lablp-hop-timing.html">ADRV9361-Z7035 hops land on their Tick timestamps — 2026-11-26</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">ADRV9361-Z7035 VRT timestamps are sample-exact in every gated window — 2026-11-30</a></li>
+</ul>
+</li>
+</ul>
+
+
+</div>
+        </div>
+      </div>
+
+  <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper" id="top-anchor">
+          <div class="body-header">
+  <nav class="breadcrumb"><ol><li><a href="index.html">Reports</a></li></ol></nav>
+</div>
+          <div class="body" role="main">
+            
+  <section id="adrv9361-z7035-vrt-timestamps-are-sample-exact-in-every-gated-window-2026-11-30">
+<span id="adrv9361-z7035-vrt-timestamps-are-sample-exact-in-every-gated-window--2026-11-30"></span><h1>ADRV9361-Z7035 VRT timestamps are sample-exact in every gated window — 2026-11-30<a class="headerlink" href="#adrv9361-z7035-vrt-timestamps-are-sample-exact-in-every-gated-window-2026-11-30" title="Link to this heading"></a></h1>
+<p><strong>Result:</strong> 22/22 hardware tests pass over 3 fresh boots on place <code class="docutils literal notranslate"><span class="pre">lablp</span></code>. On every boot the
+vrt49 time base was LOCKED before the stream and still LOCKED after it, no PPS was missed and
+nothing resynced, and every timestamp step inside the gated capture windows was sample-exact:
+3,936 steps per boot, 0 errors. This is the same check the ADRV9009-ZU11EG reference makes on
+its gated run (<a class="reference internal" href="2026-10-25-tron-vrt-timestamps.html"><span class="std std-doc">2026-10-25 report</span></a>), and it is what moves
+<code class="docutils literal notranslate"><span class="pre">timestamps</span></code> on this board to validated in <code class="docutils literal notranslate"><span class="pre">support.json</span></code>.</p>
+<p><strong>Image and plan:</strong> the <code class="docutils literal notranslate"><span class="pre">adrv9361</span></code> profile built by <code class="docutils literal notranslate"><span class="pre">hw-test-adrv9361.yml</span></code> on the nemo runner
+from hopcap <code class="docutils literal notranslate"><span class="pre">9bdbba5</span></code>, loaded at runtime on the stock Kuiper card; plan
+<code class="docutils literal notranslate"><span class="pre">examples/plans/adrv9361-loopback-8slot.json</span></code> (15.36 MSPS). <strong>CI:</strong>
+<a class="icon git reference external" href="https://github.com/tfcollins/hopcap/actions/runs/46372757213" target="_blank">run 46372757213</a>, the PR run of
+<a class="icon git reference external" href="https://github.com/tfcollins/hopcap/pull/19" target="_blank">#19</a> that added
+<code class="docutils literal notranslate"><span class="pre">test_gated_vrt_timestamps_are_sample_exact</span></code>.</p>
+<section id="what-is-checked">
+<h2>What is checked<a class="headerlink" href="#what-is-checked" title="Link to this heading"></a></h2>
+<p>The framer stamps each IF Data packet <code class="docutils literal notranslate"><span class="pre">floor(k</span> <span class="pre">×</span> <span class="pre">q</span> <span class="pre">/</span> <span class="pre">2^32)</span></code> ps after the last PPS edge, where
+<code class="docutils literal notranslate"><span class="pre">k</span></code> counts samples since that edge and <code class="docutils literal notranslate"><span class="pre">q</span></code> is <code class="docutils literal notranslate"><span class="pre">v49_tb_ps_per_sample_q32</span></code>. Between two
+consecutive packets <code class="docutils literal notranslate"><span class="pre">n</span></code> samples apart the step must be <code class="docutils literal notranslate"><span class="pre">floor(n</span> <span class="pre">×</span> <span class="pre">q</span> <span class="pre">/</span> <span class="pre">2^32)</span></code> ps or one more;
+<code class="docutils literal notranslate"><span class="pre">src/hopcap/stamps.py</span></code> judges every such step, and the test asserts:</p>
+<ul class="simple">
+<li><p>the time base is LOCKED after arming and still LOCKED after the run, with the same <code class="docutils literal notranslate"><span class="pre">missed</span></code>
+count and no <code class="docutils literal notranslate"><span class="pre">resync_sticky</span></code>;</p></li>
+<li><p>at least one step was checked, no stamp is zero, none decreases, and no step is wrong.</p></li>
+</ul>
+</section>
+<section id="results">
+<h2>Results<a class="headerlink" href="#results" title="Link to this heading"></a></h2>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Boot</p></th>
+<th class="head"><p>Gated packets</p></th>
+<th class="head"><p>Steps checked</p></th>
+<th class="head"><p>Step errors</p></th>
+<th class="head"><p>Zero / non-increasing</p></th>
+<th class="head"><p>PPS crossings</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>3,952</p></td>
+<td><p>3,936</p></td>
+<td><p>0</p></td>
+<td><p>0 / 0</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>3,952</p></td>
+<td><p>3,936</p></td>
+<td><p>0</p></td>
+<td><p>0 / 0</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>3,952</p></td>
+<td><p>3,936</p></td>
+<td><p>0</p></td>
+<td><p>0 / 0</p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The time base was LOCKED before and after on all three boots, <code class="docutils literal notranslate"><span class="pre">missed</span></code> stayed at 2 across the
+run, and <code class="docutils literal notranslate"><span class="pre">resync_sticky</span></code> stayed clear.</p>
+</section>
+<section id="known-issue-the-packet-after-a-pps-edge-in-gapless-capture">
+<h2>Known issue: the packet after a PPS edge in gapless capture<a class="headerlink" href="#known-issue-the-packet-after-a-pps-edge-in-gapless-capture" title="Link to this heading"></a></h2>
+<p>The gapless run is report-only, and it shows why. In it, the packet after one whose seconds
+field advanced is stamped short of its sample count:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Boot</p></th>
+<th class="head"><p>Gapless steps checked</p></th>
+<th class="head"><p>Short steps</p></th>
+<th class="head"><p>PPS crossings</p></th>
+<th class="head"><p>Crossing residual</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>1,524,433</p></td>
+<td><p>5</p></td>
+<td><p>25</p></td>
+<td><p>−3.84 µs … +1 ps</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>1,555,596</p></td>
+<td><p>10</p></td>
+<td><p>25</p></td>
+<td><p>−6.84 µs … +1 ps</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>1,457,035</p></td>
+<td><p>10</p></td>
+<td><p>23</p></td>
+<td><p>−7.75 µs … +1 ps</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Gated windows are 4 ms and never cross a PPS edge, and neither does the reference’s gated run,
+so neither sees it. It is tracked in
+<a class="icon git reference external" href="https://github.com/tfcollins/hopcap/issues/20" target="_blank">#20</a>; the gapless check becomes an assertion
+when that is fixed.</p>
+</section>
+</section>
+
+
+          </div>
+              <div class="related">
+                &nbsp;
+    <a href="2026-11-26-lablp-hop-timing.html" title="Previous document (Alt+Shift+LeftArrow)" class="prev">ADRV9361-Z7035 hops land on their Tick timestamps — 2026-11-26</a>
+    <div></div>
+              </div>
+          
+        </div>
+      </div>
+  </div>
+
+  <label id="cancel-area-show-toc" for="input-show-toc"></label>
+  <label id="cancel-area-show-localtoc" for="input-show-localtoc"></label>
+    <footer>
+      &#169;
+      
+      |
+      Made with <a href="https://www.sphinx-doc.org/">Sphinx</a>
+      &amp; <a href="https://github.com/analogdevicesinc/doctools">Doctools</a>
+      
+    </footer>
+  </body>
+</html>

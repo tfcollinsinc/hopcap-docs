@@ -1,0 +1,32 @@
+| Offset | Name | Access | Notes |
+|---|---|---|---|
+| `0x00` | `ID` | RO |  |
+| `0x04` | `VERSION` | RO |  |
+| `0x08` | `CTRL_STATUS` | RW | W: [0] enable; [1] slot_source (0=gpio[3:1], 1=sequence); [2] W1C: clear superseded/drain_timeout stickies and SUPERSEDED_COUNT; [3] idle_open. R: [2:0] state; [3] gate_open; [4] superseded_sticky; [5] drain_timeout_sticky; [8] enable; [9] slot_source; [11] idle_open |
+| `0x0C` | `SETTLE_TICKS` | RW |  |
+| `0x10` | `GPIO_SEEN` | RO | [3:0] last sampled scheduler_gpio |
+| `0x14` | `EPOCH` | RO | hop epoch; increments once per accepted event; published in CIF2 info-source |
+| `0x18` | `CAPTURE_TICKS` | RW | 0 = stay open until next event |
+| `0x1C` | `SUPERSEDED_COUNT` | RO | saturating; events that arrived before the previous hop's Context was accepted |
+| `0x20` | `EVENT_COUNT` | RO |  |
+| `0x24` | `CAPTURE_COUNT` | RO | OPEN windows closed by CAPTURE_TICKS |
+| `0x28` | `LAST_SLOT` | RO | [2:0] |
+| `0x2C` | `SEQ_SLOT_COUNT` | RW | 1..8; sequence mode wraps at this count |
+| `0x30` | `SEQ_INDEX` | RW | next slot in sequence mode; write to reset |
+| `0x34` | `DRAIN_TIMEOUT_TICKS` | RW | 0 = wait forever for fabric_samples_drained |
+| `0x40` | `SLOT0_LO` | RW |  |
+| `0x44` | `SLOT0_HI` | RW |  |
+| `0x48` | `SLOT1_LO` | RW |  |
+| `0x4C` | `SLOT1_HI` | RW |  |
+| `0x50` | `SLOT2_LO` | RW |  |
+| `0x54` | `SLOT2_HI` | RW |  |
+| `0x58` | `SLOT3_LO` | RW |  |
+| `0x5C` | `SLOT3_HI` | RW |  |
+| `0x60` | `SLOT4_LO` | RW |  |
+| `0x64` | `SLOT4_HI` | RW |  |
+| `0x68` | `SLOT5_LO` | RW |  |
+| `0x6C` | `SLOT5_HI` | RW |  |
+| `0x70` | `SLOT6_LO` | RW |  |
+| `0x74` | `SLOT6_HI` | RW |  |
+| `0x78` | `SLOT7_LO` | RW |  |
+| `0x7C` | `SLOT7_HI` | RW |  |

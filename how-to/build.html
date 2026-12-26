@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Everything is pinned by pins.json; tests/unit/test_pins.py fails if the submodules or vrt49’s own ADI HDL / Corundum / Linux pins drift from it." name="description" />
+
+    <title>Build the bitstream and boot set &#8212; hopcap 0.1.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/app.min.css?v=081d7bdb" />
+    <link rel="stylesheet" type="text/css" href="../_static/mermaid.css?v=dac09d8f" />
+    <script async="async" src="../_static/app.umd.js?v=6d6e615b"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Reproduce the hardware results" href="reproduce-hardware-results.html" />
+    <link rel="prev" title="First hardware run" href="../tutorials/first-hardware-run.html" />
+   
+  
+  
+  
+  <meta name="repository" content="hopcap">
+  <meta name="version" content="">
+  
+    <meta name="page_source_suffix" content=".md">
+  
+  
+  
+
+
+<style>
+  body {
+    
+  }
+
+  body.dark {
+    
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not(.light) {
+      
+    }
+  }
+</style>
+  </head>
+  
+    <body>
+  
+  <input type="checkbox" id="input-show-toc">
+  <input type="checkbox" id="input-show-localtoc">
+  <input type="checkbox" id="input-show-repotoc">
+
+  
+  <div class="search-area">
+    <form action="" method="get">
+      <input type="text" name="q" aria-labelledby="search-documentation" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="search" placeholder="Search"/>
+      <button class="icon"></button>
+    </form>
+  </div>
+  
+
+  <header>
+    <div id="left">
+      <label id="show-sidebar" class="icon" for="input-show-toc" title="Show/hide index"></label>
+    </div>
+    <div id="right">
+      <span>
+        <a id="logo-org" href="https://developer.analog.com/" aria-label="Analog Devices Inc. landing page"></a>
+        <div class="vertical-divider"></div>
+        
+        <label id="show-repotoc" for="input-show-repotoc" title="Show/hide docs">Documentation</label>
+        
+        <a id="logo" href="../index.html">
+          <div>hopcap</div>
+        </a>
+      </span>
+      <span class="reverse">
+        <label id="show-localtoc" class="icon" for="input-show-localtoc" title="Show/hide contents"></label>
+      </span>
+    </div>
+  </header>
+
+
+  <div class="repotoc-tree overlay">
+    <root/>
+
+  </div>
+    <div class="localtoc">
+      <div class="tocwrapper">
+        <div class="header localtoc-header">
+          <a id="scroll-up" href="#top-anchor" title="Back to top"></a>
+        </div>
+        <nav>
+          <ul>
+<li><a class="reference internal" href="#">Build the bitstream and boot set</a><ul>
+<li><a class="reference internal" href="#pick-the-port">Pick the port</a></li>
+<li><a class="reference internal" href="#assemble-the-workspace">1. Assemble the workspace</a><ul>
+<li><a class="reference internal" href="#profile-timed-dma-libdatax-p3b-image-candidate-a">Profile <code class="docutils literal notranslate"><span class="pre">timed-dma</span></code> (libdatax P3b, image candidate A)</a></li>
+<li><a class="reference internal" href="#profile-adrv9361-adrv9361-z7035-1g-sfp">Profile <code class="docutils literal notranslate"><span class="pre">adrv9361</span></code> (ADRV9361-Z7035, 1G SFP)</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#synthesize-vivado-2025-1">2. Synthesize (Vivado 2025.1)</a></li>
+<li><a class="reference internal" href="#kernel-dtb-overlays-boot-bin">3. Kernel, DTB, overlays, BOOT.BIN</a></li>
+<li><a class="reference internal" href="#upstream-dependencies-carried-as-patches">Upstream dependencies carried as patches</a></li>
+</ul>
+</li>
+</ul>
+
+        </nav>
+      </div>
+    </div>
+
+  
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+    <a id="no-logo" href="../index.html">
+      hopcap
+    </a><input id="input-switch-toc" type="checkbox">
+<label id="show-repotoc" for="input-switch-toc">
+All content
+</label>
+<label id="show-toc" for="input-switch-toc">
+Content on this topic
+</label>
+<div class="repotoc-tree">
+  <root/>
+
+</div>
+<div class="toc-tree">
+  <p class="caption" role="heading">
+  <span class="caption-text">The example</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../example.html">The example: hard-timed FHM hop, settled and gated capture, hop frequency in Context</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Tutorials</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/dry-run.html">Compile a plan offline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/first-hardware-run.html">First hardware run</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">How-to</span>
+</p>
+
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Build the bitstream and boot set</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reproduce-hardware-results.html">Reproduce the hardware results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tron-nemo-runbook.html">tron / nemo runbook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="adrv9361-lablp.html">Run on the ADRV9361-Z7035 (lablp)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="decode-and-replay.html">Decode a spool again</a></li>
+<li class="toctree-l1"><a class="reference internal" href="measure-settle.html">Measure the Talise hop settle time</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reference</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/hopctrl-registers.html"><code class="docutils literal notranslate"><span class="pre">vrt49_fhm_hop_ctrl</span></code> registers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/manifest-schema.html"><code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> (hopcap-manifest/v1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/requirements-traceability.html">DataX radar-tracking requirements this example exercises</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Explanation</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/fhm-pipeline.html">The Talise FHM pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/pps.html">Tick’s 1PPS: external with a Corundum fallback</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/loss-accounting.html">Loss accounting</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reports</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><input class="toctree-collapse" type="checkbox" name="toctree-collapse-1" id="toctree-collapse-1"/><div class="collapse"><a class="reference internal" href="../reports/index.html">Reports</a><label for="toctree-collapse-1"><div class="icon"></div></label></div><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-10-23-tron-first-run.html">tron first composite run — 2026-10-23</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-10-25-tron-vrt-timestamps.html">Real VRT timestamps on tron — 2026-10-25</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-11-26-lablp-hop-timing.html">ADRV9361-Z7035 hops land on their Tick timestamps — 2026-11-26</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-11-30-lablp-vrt-timestamps.html">ADRV9361-Z7035 VRT timestamps are sample-exact in every gated window — 2026-11-30</a></li>
+</ul>
+</li>
+</ul>
+
+
+</div>
+        </div>
+      </div>
+
+  <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper" id="top-anchor">
+          <div class="body-header">
+  <nav class="breadcrumb empty"><ol></ol></nav>
+</div>
+          <div class="body" role="main">
+            
+  <section id="build-the-bitstream-and-boot-set">
+<h1>Build the bitstream and boot set<a class="headerlink" href="#build-the-bitstream-and-boot-set" title="Link to this heading"></a></h1>
+<p>Everything is pinned by <code class="docutils literal notranslate"><span class="pre">pins.json</span></code>; <code class="docutils literal notranslate"><span class="pre">tests/unit/test_pins.py</span></code> fails if the submodules or
+vrt49’s own ADI HDL / Corundum / Linux pins drift from it.</p>
+<p>The steps and CI commands to repeat the validated hardware runs are in
+<a class="reference internal" href="reproduce-hardware-results.html"><span class="std std-doc">Reproduce the hardware results</span></a>.</p>
+<section id="pick-the-port">
+<h2>Pick the port<a class="headerlink" href="#pick-the-port" title="Link to this heading"></a></h2>
+<p>tron streams over one of two cages, and the bitstream, the boot set and the run must agree on it
+(<code class="docutils literal notranslate"><span class="pre">--port</span></code>, recorded as <code class="docutils literal notranslate"><span class="pre">physical_port</span></code> in <code class="docutils literal notranslate"><span class="pre">MANIFEST.json</span></code> and <code class="docutils literal notranslate"><span class="pre">boot-provenance.json</span></code>):</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">--port</span></code></p></th>
+<th class="head"><p>Cage</p></th>
+<th class="head"><p>Shell</p></th>
+<th class="head"><p>GT refclk</p></th>
+<th class="head"><p>nemo receiver</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sfp</span></code> (default)</p></td>
+<td><p>SFP+</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QSFP_ENABLE=0</span></code>, <code class="docutils literal notranslate"><span class="pre">system_top_sfp.v</span></code></p></td>
+<td><p>AD9545 OUT1_A/Q1A</p></td>
+<td><p>82599 <code class="docutils literal notranslate"><span class="pre">enp2s0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">qsfp</span></code></p></td>
+<td><p>QSFP lane 0</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QSFP_ENABLE=1</span></code>, <code class="docutils literal notranslate"><span class="pre">system_top_corundum.v</span></code></p></td>
+<td><p>AD9545 OUT1_B/Q1B</p></td>
+<td><p>XL710 <code class="docutils literal notranslate"><span class="pre">enp4s0f0np0</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The receiver per port lives in <code class="docutils literal notranslate"><span class="pre">src/hopcap/link.py</span></code>; runs select it with <code class="docutils literal notranslate"><span class="pre">VRT49_PHYSICAL_PORT</span></code>.
+Since 2026-11-05 the XL710 cage carries mini2’s 4x10G breakout, so <code class="docutils literal notranslate"><span class="pre">qsfp</span></code> runs need tron’s QSFP
+DAC moved back into it first (datax_sdk_sdr#25).</p>
+</section>
+<section id="assemble-the-workspace">
+<span id="1-assemble-the-workspace"></span><h2>1. Assemble the workspace<a class="headerlink" href="#assemble-the-workspace" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>submodule<span class="w"> </span>update<span class="w"> </span>--init
+python3<span class="w"> </span>scripts/assemble_workspace.py<span class="w"> </span>--build-root<span class="w"> </span>build/ws<span class="w"> </span>--fetch<span class="w"> </span><span class="o">[</span>--port<span class="w"> </span>sfp<span class="p">|</span>qsfp<span class="o">]</span>
+</pre></div>
+</div>
+<p>Or point at existing checkouts at the pinned SHAs (<code class="docutils literal notranslate"><span class="pre">--adi-hdl</span></code>, <code class="docutils literal notranslate"><span class="pre">--corundum</span></code>). The assembler
+stages vrt49’s IP and project, the hopcap IP and block-design fragment, Tick’s RTL and fragment,
+applies Tick’s <code class="docutils literal notranslate"><span class="pre">patch_system_top()</span></code> to the port’s top-level, edits the project files at anchored
+lines, applies <code class="docutils literal notranslate"><span class="pre">overlays/patches/*.patch</span></code>, runs vrt49’s dual-Talise check (plus the QSFP pinout
+check for <code class="docutils literal notranslate"><span class="pre">qsfp</span></code>), and writes <code class="docutils literal notranslate"><span class="pre">MANIFEST.json</span></code> with the SHA-256 of every staged file.</p>
+<section id="profile-timed-dma-libdatax-p3b-image-candidate-a">
+<h3>Profile <code class="docutils literal notranslate"><span class="pre">timed-dma</span></code> (libdatax P3b, image candidate A)<a class="headerlink" href="#profile-timed-dma-libdatax-p3b-image-candidate-a" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">--profile</span> <span class="pre">timed-dma</span></code> (SFP only) assembles the P3b image on top of the composite: Tick’s
+<code class="docutils literal notranslate"><span class="pre">tick_dma_gate</span></code> on the RX cpack <code class="docutils literal notranslate"><span class="pre">fifo_wr_en</span></code>/<code class="docutils literal notranslate"><span class="pre">reset</span></code> pins and between upack and the TX TPL,
+<code class="docutils literal notranslate"><span class="pre">tick_fifo_tag_adapter</span></code> (with the unmodified <code class="docutils literal notranslate"><span class="pre">tick_stream_timestamp_tag</span></code>) between cpack and the
+RX DMA, gate bits 0/1 level and 2/3 mode from Tick’s <code class="docutils literal notranslate"><span class="pre">stream_gate_en</span></code>, the stock TX DMA →
+<code class="docutils literal notranslate"><span class="pre">axi_tx_fifo</span></code> path (<code class="docutils literal notranslate"><span class="pre">VRT_DAC_TX_ENABLE=0</span></code>, recorded as MANIFEST <code class="docutils literal notranslate"><span class="pre">build_env</span></code>), and chip B’s FHM
+trigger on <code class="docutils literal notranslate"><span class="pre">adrv9009_gpio_00_b</span></code>. Sources: <code class="docutils literal notranslate"><span class="pre">hdl/system_bd_timed_dma.tcl</span></code>,
+<code class="docutils literal notranslate"><span class="pre">hdl/system_timed_dma_cdc.xdc</span></code>, the chip-B edit in <code class="docutils literal notranslate"><span class="pre">scripts/assemble_workspace.py</span></code>.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>scripts/assemble_workspace.py<span class="w"> </span>--build-root<span class="w"> </span>build/ws-tdma<span class="w"> </span>--fetch<span class="w"> </span>--port<span class="w"> </span>sfp<span class="w"> </span>--profile<span class="w"> </span>timed-dma
+</pre></div>
+</div>
+<p>The build exports <code class="docutils literal notranslate"><span class="pre">build_env</span></code>, skips vrt49’s <code class="docutils literal notranslate"><span class="pre">check-sfp-rx-netlist.py</span></code> (it asserts cpack feeds
+the RX DMA directly, which this profile replaces by design) and runs
+<code class="docutils literal notranslate"><span class="pre">check_hop_netlist.py</span> <span class="pre">--profile</span> <span class="pre">timed-dma</span></code>, which re-asserts the VRT tap invariants on the TPL
+nets plus the gate, tagger, TX and chip-B wiring. <code class="docutils literal notranslate"><span class="pre">verify_evidence.py</span> <span class="pre">bitstream</span></code> follows the
+MANIFEST profile.</p>
+</section>
+<section id="profile-adrv9361-adrv9361-z7035-1g-sfp">
+<h3>Profile <code class="docutils literal notranslate"><span class="pre">adrv9361</span></code> (ADRV9361-Z7035, 1G SFP)<a class="headerlink" href="#profile-adrv9361-adrv9361-z7035-1g-sfp" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">--profile</span> <span class="pre">adrv9361</span></code> (SFP only) builds a different base: vrt49’s
+<code class="docutils literal notranslate"><span class="pre">hdl/projects/adrv9361z7035_vrt49_sfp</span></code> on the ADRV9361-Z7035 SOM
+(design: <code class="docutils literal notranslate"><span class="pre">docs/superpowers/specs/2026-11-25-adrv9361z7035-hop-design.md</span></code>).</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>scripts/assemble_workspace.py<span class="w"> </span>--build-root<span class="w"> </span>build/ws-a9<span class="w"> </span>--fetch<span class="w"> </span>--profile<span class="w"> </span>adrv9361
+scripts/build_bitstream.sh<span class="w"> </span>--ws<span class="w"> </span>build/ws-a9<span class="w"> </span>--evidence<span class="w"> </span>evidence/bitstream-a9-&lt;stamp&gt;
+python3<span class="w"> </span>scripts/verify_evidence.py<span class="w"> </span>bitstream<span class="w"> </span>evidence/bitstream-a9-&lt;stamp&gt;
+</pre></div>
+</div>
+<p>The assembler stages vrt49’s project and the IP it needs plus <code class="docutils literal notranslate"><span class="pre">vrt49_time_base</span></code>, hopcap’s
+<code class="docutils literal notranslate"><span class="pre">vrt49_fhm_hop_ctrl</span></code>, <code class="docutils literal notranslate"><span class="pre">tick_pps_gen</span></code> and <code class="docutils literal notranslate"><span class="pre">tick_gpio_sync</span></code>, and Tick’s RTL, Z7035 fragment and
+CTRL_IN XDC from <code class="docutils literal notranslate"><span class="pre">third_party/tick</span></code>. Its anchored edits:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Edit</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">system_bd.tcl</span></code></p></td>
+<td><p>vrt49’s own Tick (vendored, 100 MHz) + HOP1 block is cut (their IPs are not built); <code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">system_bd_adrv9361_hop.tcl</span></code> before <code class="docutils literal notranslate"><span class="pre">validate_bd_design</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Makefile</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">LIB_DEPS</span></code> without <code class="docutils literal notranslate"><span class="pre">tick_vendor</span></code> / <code class="docutils literal notranslate"><span class="pre">vrt49_ad9361_hop_ctrl</span></code>, with <code class="docutils literal notranslate"><span class="pre">vrt49_time_base</span> <span class="pre">vrt49_fhm_hop_ctrl</span> <span class="pre">tick_pps_gen</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">system_project.tcl</span></code></p></td>
+<td><p>Tick’s CTRL_IN XDC, <code class="docutils literal notranslate"><span class="pre">system_adrv9361_hop_cdc.tcl</span></code> as a late implementation-only constraint script, <code class="docutils literal notranslate"><span class="pre">check_adrv9361_hop.tcl</span></code> after vrt49’s final timing gates</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">system_top.v</span></code></p></td>
+<td><p>CTRL_IN[3:1] from Tick’s IOB registers on <code class="docutils literal notranslate"><span class="pre">tick_clk</span></code> (read back on EMIO 43:41), <code class="docutils literal notranslate"><span class="pre">tick_clk</span></code> / <code class="docutils literal notranslate"><span class="pre">tick_ctrl_in</span></code> wrapper ports instead of <code class="docutils literal notranslate"><span class="pre">ad9361_fastlock_select</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">hdl/system_bd_adrv9361_hop.tcl</span></code> sources Tick’s fragment (scheduler at 0x44AA0000, 50 MHz from
+FCLK0, IRQ ps-14), puts HOP2 at 0x44AB0000 on <code class="docutils literal notranslate"><span class="pre">sys_cpu_clk</span></code> fed <code class="docutils literal notranslate"><span class="pre">{gpio_out[2:0],</span> <span class="pre">gpio_out[3]}</span></code>
+through <code class="docutils literal notranslate"><span class="pre">tick_gpio_sync</span></code>, drives Tick’s and the time base’s <code class="docutils literal notranslate"><span class="pre">pps_in</span></code> from <code class="docutils literal notranslate"><span class="pre">tick_pps_gen</span></code>, puts
+<code class="docutils literal notranslate"><span class="pre">vrt49_time_base_0</span></code> on the AD9361 data clock counting the tap’s <code class="docutils literal notranslate"><span class="pre">packed_fifo_wr_en</span></code> beats, and sets
+<code class="docutils literal notranslate"><span class="pre">vrt49_link_throttle</span></code> <code class="docutils literal notranslate"><span class="pre">FORWARD_EVERY_N</span> <span class="pre">1</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">build_bitstream.sh</span></code> runs a plain <code class="docutils literal notranslate"><span class="pre">make</span></code> (the UDP tuple keeps vrt49’s defaults; set it at runtime
+through the framer’s <code class="docutils literal notranslate"><span class="pre">v49_udp_*</span></code> attributes), then requires an empty <code class="docutils literal notranslate"><span class="pre">missing_external.log</span></code>, the
+final routed timing and bus-skew reports clean, the post-route gate report
+<code class="docutils literal notranslate"><span class="pre">hopcap_adrv9361_post_route.rpt</span></code> (CDC exceptions applied, CTRL_IN registers in OLOGIC sites) and
+<code class="docutils literal notranslate"><span class="pre">check_hop_netlist.py</span> <span class="pre">--profile</span> <span class="pre">adrv9361</span></code>. It writes <code class="docutils literal notranslate"><span class="pre">system_top.bin</span></code> with
+<code class="docutils literal notranslate"><span class="pre">bootgen</span> <span class="pre">-arch</span> <span class="pre">zynq</span> <span class="pre">-process_bitstream</span> <span class="pre">bin</span></code>: the board boots its stock Kuiper SD card and gets the
+bitstream through the FPGA manager at runtime (no JESD on the AD9361, so a runtime PL load is
+safe there, unlike the ZU11EG), followed by <code class="docutils literal notranslate"><span class="pre">kernel/dts/zynq-adrv9361z7035-hopcap-overlay.dts</span></code>
+(<code class="docutils literal notranslate"><span class="pre">dtc</span> <span class="pre">-&#64;</span></code>).</p>
+<p>The overlay’s time base counts beats of <code class="docutils literal notranslate"><span class="pre">packed_fifo_wr_en</span></code>. util_cpack2 packs only the enabled
+converter channels, so <code class="docutils literal notranslate"><span class="pre">adi,nominal-sps</span> <span class="pre">=</span> <span class="pre">15360000</span></code> holds at 15.36 MSPS with all four RX converter
+channels (RX1 and RX2 I/Q) enabled on <code class="docutils literal notranslate"><span class="pre">cf-ad9361-lpc</span></code>; with one I/Q pair the beat rate halves and
+the tap keeps every other RX1 sample.</p>
+</section>
+</section>
+<section id="synthesize-vivado-2025-1">
+<span id="2-synthesize-vivado-20251"></span><h2>2. Synthesize (Vivado 2025.1)<a class="headerlink" href="#synthesize-vivado-2025-1" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>scripts/build_bitstream.sh<span class="w"> </span>--ws<span class="w"> </span>build/ws<span class="w"> </span>--evidence<span class="w"> </span>evidence/bitstream-&lt;stamp&gt;<span class="w">     </span><span class="c1"># on a Vivado host</span>
+scripts/build_bitstream_remote.sh<span class="w"> </span>--ws<span class="w"> </span>build/ws<span class="w"> </span>--host<span class="w"> </span>hdl-dev-2.local<span class="w">               </span><span class="c1"># from anywhere</span>
+python3<span class="w"> </span>scripts/verify_evidence.py<span class="w"> </span>bitstream<span class="w"> </span>evidence/bitstream-&lt;stamp&gt;<span class="w"> </span><span class="o">[</span>--release<span class="o">]</span>
+</pre></div>
+</div>
+<p>The build takes the port from the workspace’s <code class="docutils literal notranslate"><span class="pre">MANIFEST.json</span></code> and runs vrt49’s CI invocation
+(<code class="docutils literal notranslate"><span class="pre">QSFP_ENABLE=0|1</span></code>, <code class="docutils literal notranslate"><span class="pre">SFP_REFCLK_MHZ=156.25</span></code>, fixed UDP tuple), followed by vrt49’s timing and RX-tap
+netlist checks and <code class="docutils literal notranslate"><span class="pre">check_hop_netlist.py</span></code> on that port’s top-level.</p>
+</section>
+<section id="kernel-dtb-overlays-boot-bin">
+<span id="3-kernel-dtb-overlays-bootbin"></span><h2>3. Kernel, DTB, overlays, BOOT.BIN<a class="headerlink" href="#kernel-dtb-overlays-boot-bin" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>scripts/build_boot_artifacts.sh<span class="w"> </span>--port<span class="w"> </span>sfp<span class="w"> </span>--xsa<span class="w"> </span>evidence/bitstream-&lt;stamp&gt;/system_top.xsa<span class="w"> </span>--out<span class="w"> </span>evidence/boot-&lt;stamp&gt;
+python3<span class="w"> </span>scripts/verify_evidence.py<span class="w"> </span>boot<span class="w"> </span>evidence/boot-&lt;stamp&gt;
+</pre></div>
+</div>
+<p>Needs <code class="docutils literal notranslate"><span class="pre">aarch64-linux-gnu-gcc</span></code>, <code class="docutils literal notranslate"><span class="pre">dtc</span></code>, <code class="docutils literal notranslate"><span class="pre">fdtoverlay</span></code>, <code class="docutils literal notranslate"><span class="pre">fdtget</span></code>; BOOT.BIN additionally needs
+<code class="docutils literal notranslate"><span class="pre">xsct</span></code> and <code class="docutils literal notranslate"><span class="pre">bootgen</span></code> (pass <code class="docutils literal notranslate"><span class="pre">--skip-boot-bin</span></code> elsewhere and finish on a Vivado host). The Tick
+driver is built <strong>in-tree</strong> (<code class="docutils literal notranslate"><span class="pre">obj-y</span></code>), so there is no module/vermagic step.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">--xsa</span></code>, the script also writes the JTAG boot inputs (<code class="docutils literal notranslate"><span class="pre">system_top.bit</span></code>, <code class="docutils literal notranslate"><span class="pre">psu_init.tcl</span></code>, via
+<code class="docutils literal notranslate"><span class="pre">scripts/extract_jtag_inputs.py</span></code>) and a copy of the XSA, all listed in <code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code>. A set with
+those and no BOOT.BIN is a JTAG boot set, which <code class="docutils literal notranslate"><span class="pre">verify_evidence.py</span> <span class="pre">boot</span></code> accepts.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">timed-dma</span></code> workspace (libdatax P3b, SFP only) needs the matching boot profile:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>scripts/build_boot_artifacts.sh<span class="w"> </span>--port<span class="w"> </span>sfp<span class="w"> </span>--profile<span class="w"> </span>timed-dma<span class="w"> </span>--skip-boot-bin<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--xsa<span class="w"> </span>evidence/bitstream-&lt;stamp&gt;/system_top.xsa<span class="w"> </span>--out<span class="w"> </span>evidence/boot-timed-dma-&lt;stamp&gt;
+</pre></div>
+</div>
+<p>It uses <code class="docutils literal notranslate"><span class="pre">kernel/dts/zynqmp-adrv9009zu11eg-vrt49-control-timed-dma-overlay.dts</span></code> (vrt49’s control
+overlay without the deframer node, because <code class="docutils literal notranslate"><span class="pre">VRT_DAC_TX_ENABLE=0</span></code> leaves no <code class="docutils literal notranslate"><span class="pre">vrt49_dac_tx</span></code> at
+0x84AB0000) and <code class="docutils literal notranslate"><span class="pre">kernel/dts/zynqmp-adrv9009zu11eg-hopcap-timed-dma-overlay.dts</span></code> (the Tick node
+carries <code class="docutils literal notranslate"><span class="pre">adi,stream-gate-map</span></code>, which the Tick driver exposes as <code class="docutils literal notranslate"><span class="pre">stream_gate_map</span></code>). It skips
+<code class="docutils literal notranslate"><span class="pre">patch_adrv9009_tx_dma_owner.py</span></code>, so the stock <code class="docutils literal notranslate"><span class="pre">axi-adrv9009-tx-hpc</span></code> node keeps the TX DMA. The
+DTB checks assert that the deframer is absent, that the stock node still has its <code class="docutils literal notranslate"><span class="pre">dmas</span></code>, and the
+exact gate map.</p>
+</section>
+<section id="upstream-dependencies-carried-as-patches">
+<h2>Upstream dependencies carried as patches<a class="headerlink" href="#upstream-dependencies-carried-as-patches" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">overlays/patches/</span></code> holds deltas the composite needs until they land upstream (vrt49
+<code class="docutils literal notranslate"><span class="pre">VRT_FABRIC_HOP_ENABLE</span></code> hook, Tick <code class="docutils literal notranslate"><span class="pre">prepare_adi_hdl_adrv9009.py</span> <span class="pre">--system-top</span></code>). A release build
+(<code class="docutils literal notranslate"><span class="pre">verify_evidence.py</span> <span class="pre">--release</span></code>) requires the queue to be empty.</p>
+</section>
+</section>
+
+
+          </div>
+              <div class="related">
+                &nbsp;
+    <a href="../tutorials/first-hardware-run.html" title="Previous document (Alt+Shift+LeftArrow)" class="prev">First hardware run</a>
+    <a href="reproduce-hardware-results.html" title="Next document (Alt+Shift+RightArrow)" class="next">Reproduce the hardware results</a>
+              </div>
+          
+        </div>
+      </div>
+  </div>
+
+  <label id="cancel-area-show-toc" for="input-show-toc"></label>
+  <label id="cancel-area-show-localtoc" for="input-show-localtoc"></label>
+    <footer>
+      &#169;
+      
+      |
+      Made with <a href="https://www.sphinx-doc.org/">Sphinx</a>
+      &amp; <a href="https://github.com/analogdevicesinc/doctools">Doctools</a>
+      
+    </footer>
+  </body>
+</html>

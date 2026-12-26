@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Tick aligns its device time to a 1PPS edge: software writes TIME_EPOCH, arms it, and the next rising edge on pps_in loads the epoch and sets time_aligned in PPS_STATUS. Before this change the hopcap image tied pps_in to a constant (tick_pps_tieoff), so Tick never saw an edge and could never align. An external 1PPS might not be wired up on the bench, but the system still needs a second boundary. tick_pps_select_0 (RTL in hdl/tick_pps_select/) now drives pps_in and picks between two sources:" name="description" />
+
+    <title>Tick’s 1PPS: external with a Corundum fallback &#8212; hopcap 0.1.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/app.min.css?v=081d7bdb" />
+    <link rel="stylesheet" type="text/css" href="../_static/mermaid.css?v=dac09d8f" />
+    <script async="async" src="../_static/app.umd.js?v=6d6e615b"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false, "deterministicIds": true, "flowchart": {"useMaxWidth": false}, "sequence": {"useMaxWidth": false, "wrap": true}, "state": {"useMaxWidth": false}},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false, "deterministicIds": true, "flowchart": {"useMaxWidth": false}, "sequence": {"useMaxWidth": false, "wrap": true}, "state": {"useMaxWidth": false}},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Loss accounting" href="loss-accounting.html" />
+    <link rel="prev" title="The Talise FHM pipeline" href="fhm-pipeline.html" />
+   
+  
+  
+  
+  <meta name="repository" content="hopcap">
+  <meta name="version" content="">
+  
+    <meta name="page_source_suffix" content=".md">
+  
+  
+  
+
+
+<style>
+  body {
+    
+  }
+
+  body.dark {
+    
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not(.light) {
+      
+    }
+  }
+</style>
+  </head>
+  
+    <body>
+  
+  <input type="checkbox" id="input-show-toc">
+  <input type="checkbox" id="input-show-localtoc">
+  <input type="checkbox" id="input-show-repotoc">
+
+  
+  <div class="search-area">
+    <form action="" method="get">
+      <input type="text" name="q" aria-labelledby="search-documentation" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="search" placeholder="Search"/>
+      <button class="icon"></button>
+    </form>
+  </div>
+  
+
+  <header>
+    <div id="left">
+      <label id="show-sidebar" class="icon" for="input-show-toc" title="Show/hide index"></label>
+    </div>
+    <div id="right">
+      <span>
+        <a id="logo-org" href="https://developer.analog.com/" aria-label="Analog Devices Inc. landing page"></a>
+        <div class="vertical-divider"></div>
+        
+        <label id="show-repotoc" for="input-show-repotoc" title="Show/hide docs">Documentation</label>
+        
+        <a id="logo" href="../index.html">
+          <div>hopcap</div>
+        </a>
+      </span>
+      <span class="reverse">
+        <label id="show-localtoc" class="icon" for="input-show-localtoc" title="Show/hide contents"></label>
+      </span>
+    </div>
+  </header>
+
+
+  <div class="repotoc-tree overlay">
+    <root/>
+
+  </div>
+    <div class="localtoc">
+      <div class="tocwrapper">
+        <div class="header localtoc-header">
+          <a id="scroll-up" href="#top-anchor" title="Back to top"></a>
+        </div>
+        <nav>
+          <ul>
+<li><a class="reference internal" href="#">Tick’s 1PPS: external with a Corundum fallback</a><ul>
+<li><a class="reference internal" href="#selection-rule">Selection rule</a><ul>
+<li><a class="reference internal" href="#what-an-outage-costs">What an outage costs</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#the-no-spurious-edge-guarantee">The no-spurious-edge guarantee</a></li>
+<li><a class="reference internal" href="#status-bits-for-software">Status bits for software</a></li>
+<li><a class="reference internal" href="#what-aligned-means-with-nothing-connected">What “aligned” means with nothing connected</a></li>
+<li><a class="reference internal" href="#tick-time-and-vrt-timestamps">Tick time and VRT timestamps</a></li>
+</ul>
+</li>
+</ul>
+
+        </nav>
+      </div>
+    </div>
+
+  
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+    <a id="no-logo" href="../index.html">
+      hopcap
+    </a><input id="input-switch-toc" type="checkbox">
+<label id="show-repotoc" for="input-switch-toc">
+All content
+</label>
+<label id="show-toc" for="input-switch-toc">
+Content on this topic
+</label>
+<div class="repotoc-tree">
+  <root/>
+
+</div>
+<div class="toc-tree">
+  <p class="caption" role="heading">
+  <span class="caption-text">The example</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../example.html">The example: hard-timed FHM hop, settled and gated capture, hop frequency in Context</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Tutorials</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/dry-run.html">Compile a plan offline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/first-hardware-run.html">First hardware run</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">How-to</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/build.html">Build the bitstream and boot set</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/reproduce-hardware-results.html">Reproduce the hardware results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/tron-nemo-runbook.html">tron / nemo runbook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/adrv9361-lablp.html">Run on the ADRV9361-Z7035 (lablp)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/decode-and-replay.html">Decode a spool again</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how-to/measure-settle.html">Measure the Talise hop settle time</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reference</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/hopctrl-registers.html"><code class="docutils literal notranslate"><span class="pre">vrt49_fhm_hop_ctrl</span></code> registers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/manifest-schema.html"><code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> (hopcap-manifest/v1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/requirements-traceability.html">DataX radar-tracking requirements this example exercises</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Explanation</span>
+</p>
+
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fhm-pipeline.html">The Talise FHM pipeline</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Tick’s 1PPS: external with a Corundum fallback</a></li>
+<li class="toctree-l1"><a class="reference internal" href="loss-accounting.html">Loss accounting</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reports</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><input class="toctree-collapse" type="checkbox" name="toctree-collapse-1" id="toctree-collapse-1"/><div class="collapse"><a class="reference internal" href="../reports/index.html">Reports</a><label for="toctree-collapse-1"><div class="icon"></div></label></div><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-10-23-tron-first-run.html">tron first composite run — 2026-10-23</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-10-25-tron-vrt-timestamps.html">Real VRT timestamps on tron — 2026-10-25</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-11-26-lablp-hop-timing.html">ADRV9361-Z7035 hops land on their Tick timestamps — 2026-11-26</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-11-30-lablp-vrt-timestamps.html">ADRV9361-Z7035 VRT timestamps are sample-exact in every gated window — 2026-11-30</a></li>
+</ul>
+</li>
+</ul>
+
+
+</div>
+        </div>
+      </div>
+
+  <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper" id="top-anchor">
+          <div class="body-header">
+  <nav class="breadcrumb empty"><ol></ol></nav>
+</div>
+          <div class="body" role="main">
+            
+  <section id="tick-s-1pps-external-with-a-corundum-fallback">
+<span id="ticks-1pps-external-with-a-corundum-fallback"></span><h1>Tick’s 1PPS: external with a Corundum fallback<a class="headerlink" href="#tick-s-1pps-external-with-a-corundum-fallback" title="Link to this heading"></a></h1>
+<p>Tick aligns its device time to a 1PPS edge: software writes <code class="docutils literal notranslate"><span class="pre">TIME_EPOCH</span></code>, arms it, and the
+next rising edge on <code class="docutils literal notranslate"><span class="pre">pps_in</span></code> loads the epoch and sets <code class="docutils literal notranslate"><span class="pre">time_aligned</span></code> in <code class="docutils literal notranslate"><span class="pre">PPS_STATUS</span></code>. Before
+this change the hopcap image tied <code class="docutils literal notranslate"><span class="pre">pps_in</span></code> to a constant (<code class="docutils literal notranslate"><span class="pre">tick_pps_tieoff</span></code>), so Tick never
+saw an edge and could never align. An external 1PPS might not be wired up on the bench, but
+the system still needs a second boundary. <code class="docutils literal notranslate"><span class="pre">tick_pps_select_0</span></code> (RTL in
+<code class="docutils literal notranslate"><span class="pre">hdl/tick_pps_select/</span></code>) now drives <code class="docutils literal notranslate"><span class="pre">pps_in</span></code> and picks between two sources:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Source</p></th>
+<th class="head"><p>Net</p></th>
+<th class="head"><p>Domain</p></th>
+<th class="head"><p>When used</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>external</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">vrt49_external_pps_slice/Dout</span></code> = EMIO <code class="docutils literal notranslate"><span class="pre">gpio_i[16]</span></code> = PMOD0_D4 (1.8 V)</p></td>
+<td><p>asynchronous pin</p></td>
+<td><p>only while qualified (below)</p></td>
+</tr>
+<tr class="row-odd"><td><p>internal</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">corundum_hierarchy/corundum_core/ptp_pps_str</span></code></p></td>
+<td><p>Corundum PTP clock</p></td>
+<td><p>reset default and fallback</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>These are the nets vrt49’s time base already uses (<code class="docutils literal notranslate"><span class="pre">pps_alt_in</span></code> and <code class="docutils literal notranslate"><span class="pre">pps_in</span></code>), so the design
+adds no pins. PMOD0_D4 is a 1.8 V bank: an external 3.3 V or 5 V PPS must go through a level
+translator. hopcap’s <code class="docutils literal notranslate"><span class="pre">system_tick_pps_cdc.xdc</span></code> enables the pin’s weak <code class="docutils literal notranslate"><span class="pre">PULLDOWN</span></code>, so an
+unconnected PMOD0_D4 reads low rather than floating. This affects vrt49’s <code class="docutils literal notranslate"><span class="pre">pps_alt_in</span></code> too, and
+only in hopcap’s image; vrt49’s own constraints are unchanged.</p>
+<pre  class="mermaid">
+        flowchart LR
+  pin[&quot;PMOD0_D4&lt;br/&gt;gpio_i[16]&quot;] --&gt; slice[vrt49_external_pps_slice]
+  cor[&quot;corundum_core&lt;br/&gt;ptp_pps_str&quot;] --&gt; tb[vrt49_time_base_0 pps_in]
+  slice --&gt; tb2[vrt49_time_base_0 pps_alt_in]
+  slice --&gt;|ext_pps_async| sel[tick_pps_select_0]
+  cor --&gt;|int_pps_async| sel
+  sel --&gt;|pps_out| tick[axi_timed_command_scheduler_0 pps_in]
+  sel --&gt;|&quot;sel_ext, ext_alive&quot;| emio[&quot;PS EMIO gpio_i[21:20]&quot;]
+    </pre><section id="selection-rule">
+<h2>Selection rule<a class="headerlink" href="#selection-rule" title="Link to this heading"></a></h2>
+<p>The selector runs on <code class="docutils literal notranslate"><span class="pre">sys_cpu_clk</span></code> (100 MHz, Tick’s clock). It double-synchronises both inputs
+and watches their rising edges all the time, whichever one is selected.</p>
+<ul class="simple">
+<li><p><strong>External qualifies</strong> (<code class="docutils literal notranslate"><span class="pre">ext_alive</span></code>) after <code class="docutils literal notranslate"><span class="pre">GOOD_PERIODS</span></code> (2) consecutive edge-to-edge periods
+that each fall inside [<code class="docutils literal notranslate"><span class="pre">PERIOD_MIN</span></code>, <code class="docutils literal notranslate"><span class="pre">PERIOD_MAX</span></code>] (0.9 s to 1.1 s), and only while an
+external edge has arrived within the last <code class="docutils literal notranslate"><span class="pre">ALIVE_TIMEOUT</span></code> (1.25 s). Any period outside the
+window, or a timeout, resets the count. A floating pin, chatter, glitches or a wrong-rate
+source therefore never qualify, and a source that drifts out of range must earn two more
+good periods before it is used again.</p></li>
+<li><p><strong>The applied source follows <code class="docutils literal notranslate"><span class="pre">ext_alive</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">sel_ext</span></code> = 1 means external). It changes in the
+first cycle where the <em>target</em> input is quiet: low in this synchronised sample and the
+previous one, so none of its edges is in flight. The state of the input being left does not
+matter, because the output is regenerated (next section) and its level never reaches Tick.
+A stuck-high external therefore cannot delay the fallback, and a wide-duty external in
+anti-phase with Corundum’s ~54 % high level cannot block a switch.</p></li>
+<li><p><strong>Reset selects internal.</strong> Qualification starts from zero.</p></li>
+</ul>
+<p>All four thresholds and the 100 ms output pulse width (<code class="docutils literal notranslate"><span class="pre">PULSE_CYCLES</span></code>) are IP parameters. The
+block design sets them explicitly in <code class="docutils literal notranslate"><span class="pre">hdl/system_bd_fabric_hop.tcl</span></code>. Elaboration fails unless
+0 &lt; <code class="docutils literal notranslate"><span class="pre">PULSE_CYCLES</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">PERIOD_MIN</span></code> &lt;= <code class="docutils literal notranslate"><span class="pre">PERIOD_MAX</span></code> &lt; <code class="docutils literal notranslate"><span class="pre">ALIVE_TIMEOUT</span></code> and <code class="docutils literal notranslate"><span class="pre">GOOD_PERIODS</span></code> &gt;= 1.</p>
+<section id="what-an-outage-costs">
+<h3>What an outage costs<a class="headerlink" href="#what-an-outage-costs" title="Link to this heading"></a></h3>
+<p>When the external PPS stops, whether it goes low or sticks high, <code class="docutils literal notranslate"><span class="pre">ext_alive</span></code> drops
+<code class="docutils literal notranslate"><span class="pre">ALIVE_TIMEOUT</span></code> (1.25 s) after its last edge. The selector then switches at Corundum’s next
+low sample, at most ~0.54 s later, and delivers Corundum’s next edge. Tick’s gap after the
+last external edge is between 1.25 s and about 2.25 s, so <strong>one or two Tick seconds are
+missing</strong>. None is duplicated. An external that misbehaves while selected (a late edge or a
+glitch) costs the same: the bad edge is refused at once, and the fallback follows.</p>
+</section>
+</section>
+<section id="the-no-spurious-edge-guarantee">
+<h2>The no-spurious-edge guarantee<a class="headerlink" href="#the-no-spurious-edge-guarantee" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">pps_out</span></code> is regenerated, not muxed. When the selector accepts a rising edge of the selected
+input, it starts a fixed-width pulse with the same latency for either source. An edge is
+accepted only if:</p>
+<ul class="simple">
+<li><p>it is at least <code class="docutils literal notranslate"><span class="pre">PERIOD_MIN</span></code> (0.9 s) after the previous edge delivered to Tick (the spacing
+guard), and</p></li>
+<li><p>for the external input, its own period from the previous external edge is inside
+[<code class="docutils literal notranslate"><span class="pre">PERIOD_MIN</span></code>, <code class="docutils literal notranslate"><span class="pre">PERIOD_MAX</span></code>]. This is the same test that qualifies the input, applied in the
+cycle the edge arrives, before <code class="docutils literal notranslate"><span class="pre">ext_alive</span></code> has had a chance to drop.</p></li>
+</ul>
+<p>As a result:</p>
+<ul class="simple">
+<li><p>Every rising edge Tick sees comes from a rising edge of the input selected at that moment.
+A switch can never create an edge. Both edge detectors always run, so an input that is
+already high when it becomes selected shows no edge until it goes low and rises again.</p></li>
+<li><p>Consecutive edges to Tick are at least 0.9 s apart, and every external edge delivered closes
+an in-window period. The selector refuses:</p>
+<ul>
+<li><p>a late edge (1.1 s to 1.25 s after the previous one, while the input still counts as
+alive);</p></li>
+<li><p>a glitch, including one that follows an edge the spacing guard dropped;</p></li>
+<li><p>the phase step when switching between two unsynchronised sources.</p></li>
+</ul>
+</li>
+<li><p>At most one good edge is lost per switch. A spurious or duplicated edge is never delivered.</p></li>
+<li><p>After reset no edge is emitted until an input has been seen low and then rises.</p></li>
+</ul>
+<p>One limit is inherent: a glitch on a qualified external that lands inside the period window
+looks exactly like a real edge. It is delivered, and the real edge that follows then fails the
+window and disqualifies the source.</p>
+<p>The cocotb bench <code class="docutils literal notranslate"><span class="pre">hdl/sim/cocotb/test_tick_pps_select.py</span></code> (<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">-C</span> <span class="pre">hdl/sim/cocotb</span> <span class="pre">TOP=tick_pps_select</span></code>) checks every trace against these properties. It also checks the exact
+fallback instant and edge count. Its cases are:</p>
+<ul class="simple">
+<li><p>a phase sweep of the two sources, including near-coincident edges and the anti-phase case;</p></li>
+<li><p>floating, glitching, out-of-range, late, stopped and stuck-high externals;</p></li>
+<li><p>a glitch after a dropped edge;</p></li>
+<li><p>reset.</p></li>
+</ul>
+<p>Mutants that remove any of the following all fail it: the spacing guard, the period gate,
+the target-quiet switch rule, the timeout, either period bound or the two-period requirement.</p>
+</section>
+<section id="status-bits-for-software">
+<h2>Status bits for software<a class="headerlink" href="#status-bits-for-software" title="Link to this heading"></a></h2>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>EMIO bit</p></th>
+<th class="head"><p>ZynqMP GPIO line (<code class="docutils literal notranslate"><span class="pre">gpio&#64;ff0a0000</span></code>)</p></th>
+<th class="head"><p>Signal</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gpio_i[20]</span></code></p></td>
+<td><p>98</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sel_ext</span></code></p></td>
+<td><p>1 = Tick’s <code class="docutils literal notranslate"><span class="pre">pps_in</span></code> currently comes from the external pin</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gpio_i[21]</span></code></p></td>
+<td><p>99</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ext_alive</span></code></p></td>
+<td><p>1 = the external input is qualified (the source the selector wants)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Read them with libgpiod, for example <code class="docutils literal notranslate"><span class="pre">gpioget</span> <span class="pre">&lt;chip&gt;</span> <span class="pre">98</span> <span class="pre">99</span></code>, where <code class="docutils literal notranslate"><span class="pre">&lt;chip&gt;</span></code> is the
+<code class="docutils literal notranslate"><span class="pre">zynqmp_gpio</span></code> controller listed by <code class="docutils literal notranslate"><span class="pre">gpiodetect</span></code>. Line numbers are offsets on that controller;
+the EMIO lines start at 78. <code class="docutils literal notranslate"><span class="pre">ext_alive=1,</span> <span class="pre">sel_ext=0</span></code> lasts only until the next quiet cycle.</p>
+<p>Why these two bits are free in this design (ADI HDL <code class="docutils literal notranslate"><span class="pre">e57851ffc</span></code>, vrt49 <code class="docutils literal notranslate"><span class="pre">5e20550</span></code>, Linux
+<code class="docutils literal notranslate"><span class="pre">2e8908932</span></code>):</p>
+<ul class="simple">
+<li><p>Every top-level this project builds has <code class="docutils literal notranslate"><span class="pre">assign</span> <span class="pre">gpio_i[21:20]</span> <span class="pre">=</span> <span class="pre">gpio_o[21:20];</span></code>, a PS
+loopback with no pin. These are vrt49’s <code class="docutils literal notranslate"><span class="pre">system_top_sfp.v</span></code> and ADI’s <code class="docutils literal notranslate"><span class="pre">system_top_corundum.v</span></code>
+and <code class="docutils literal notranslate"><span class="pre">system_top.v</span></code>. The bits used to carry <code class="docutils literal notranslate"><span class="pre">fan_pwm</span></code>/<code class="docutils literal notranslate"><span class="pre">fan_tach</span></code>; the fan now sits on
+<code class="docutils literal notranslate"><span class="pre">axi_fan_control_0</span></code>.</p></li>
+<li><p>No block-design script slices <code class="docutils literal notranslate"><span class="pre">gpio_i</span></code> or <code class="docutils literal notranslate"><span class="pre">gpio_o</span></code> bits 20 or 21. The only <code class="docutils literal notranslate"><span class="pre">gpio_i</span></code>
+consumers are <code class="docutils literal notranslate"><span class="pre">sys_ps8/emio_gpio_i</span></code>, <code class="docutils literal notranslate"><span class="pre">vrt49_external_pps_slice</span></code> (bit 16) and Tick’s opt-in
+SYNCHRONA slice (bit 12).</p></li>
+<li><p>The boot device tree (<code class="docutils literal notranslate"><span class="pre">zynqmp-adrv9009-zu11eg-reva-adrv2crr-fmc-reva-jesd204-fsm</span></code> and its
+includes, plus the vrt49 and hopcap overlays) references EMIO lines 78–89, 94 and
+130–170, never 98 or 99.</p></li>
+</ul>
+<p>The block design rebuilds only the PS input as
+<code class="docutils literal notranslate"><span class="pre">{gpio_i[94:22],</span> <span class="pre">ext_alive,</span> <span class="pre">sel_ext,</span> <span class="pre">gpio_i[19:0]}</span></code>. The board-level <code class="docutils literal notranslate"><span class="pre">gpio_i</span></code> port still feeds
+<code class="docutils literal notranslate"><span class="pre">vrt49_external_pps_slice</span></code> unchanged.</p>
+</section>
+<section id="what-aligned-means-with-nothing-connected">
+<h2>What “aligned” means with nothing connected<a class="headerlink" href="#what-aligned-means-with-nothing-connected" title="Link to this heading"></a></h2>
+<p>With no external PPS, Tick’s <code class="docutils literal notranslate"><span class="pre">time_aligned</span></code> means aligned to <strong>Corundum’s free-running PTP
+second</strong>: the rollover of the NIC’s PTP hardware clock. It is not GNSS time. Unless <code class="docutils literal notranslate"><span class="pre">ptp4l</span></code> or
+another servo disciplines that clock, the second is only as accurate as the PTP reference
+clock, and its absolute value is whatever the clock was set to. <code class="docutils literal notranslate"><span class="pre">time_aligned</span></code> and the
+<code class="docutils literal notranslate"><span class="pre">pps_seen</span></code> flag say an edge arrived. They do not say the edge is traceable to UTC.</p>
+</section>
+<section id="tick-time-and-vrt-timestamps">
+<h2>Tick time and VRT timestamps<a class="headerlink" href="#tick-time-and-vrt-timestamps" title="Link to this heading"></a></h2>
+<p>vrt49’s time base (<code class="docutils literal notranslate"><span class="pre">vrt49_time_base_0</span></code>) uses the same <code class="docutils literal notranslate"><span class="pre">ptp_pps_str</span></code> net as its reset-default
+<code class="docutils literal notranslate"><span class="pre">corundum</span></code> source. With no external PPS (or one that never qualifies), Tick’s second and the
+integer-seconds boundary of the VRT timestamps are the same Corundum edge, so a Tick hop time
+and a VRT timestamp share one second boundary.</p>
+<p>They diverge in one case. When a qualified external PPS is present, Tick switches to it on
+its own, but the VRT time base stays on <code class="docutils literal notranslate"><span class="pre">corundum</span></code> until the host selects
+<code class="docutils literal notranslate"><span class="pre">v49_tb_pps_source=external</span></code> (see <code class="docutils literal notranslate"><span class="pre">src/hopcap/framer.py</span></code>). To keep the two on one boundary
+with an external PPS connected, select <code class="docutils literal notranslate"><span class="pre">external</span></code> on the time base as well.</p>
+<p>A switch never re-aligns Tick by itself. Tick’s counter keeps running, and the epoch loads
+only on an armed edge. After <code class="docutils literal notranslate"><span class="pre">sel_ext</span></code> changes, the second boundary has moved to the new
+source’s phase, so software must write <code class="docutils literal notranslate"><span class="pre">TIME_EPOCH</span></code> and re-arm to realign.</p>
+<p>Wait for one edge to be delivered from the new source before arming. The first edge after a
+switch may be dropped by the spacing guard. If you arm straight away, the epoch you computed
+for “the next second” can land one second late. Since at most one edge is dropped per switch,
+waiting 2 s after <code class="docutils literal notranslate"><span class="pre">sel_ext</span></code> changes (and confirming it has not changed again) is enough. Then
+write <code class="docutils literal notranslate"><span class="pre">TIME_EPOCH</span></code> for the following edge and arm.</p>
+</section>
+</section>
+
+
+          </div>
+              <div class="related">
+                &nbsp;
+    <a href="fhm-pipeline.html" title="Previous document (Alt+Shift+LeftArrow)" class="prev">The Talise FHM pipeline</a>
+    <a href="loss-accounting.html" title="Next document (Alt+Shift+RightArrow)" class="next">Loss accounting</a>
+              </div>
+          
+        </div>
+      </div>
+  </div>
+
+  <label id="cancel-area-show-toc" for="input-show-toc"></label>
+  <label id="cancel-area-show-localtoc" for="input-show-localtoc"></label>
+    <footer>
+      &#169;
+      
+      |
+      Made with <a href="https://www.sphinx-doc.org/">Sphinx</a>
+      &amp; <a href="https://github.com/analogdevicesinc/doctools">Doctools</a>
+      
+    </footer>
+  </body>
+</html>

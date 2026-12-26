@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="A plan’s settle_us is the delay the hop controller waits after each FHM edge before it opens the capture. This page measures how long the Talise LO actually takes to settle, so that number can replace the configured one (datax_sdk_sdr#9, REQ-TEST-031)." name="description" />
+
+    <title>Measure the Talise hop settle time &#8212; hopcap 0.1.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/app.min.css?v=081d7bdb" />
+    <link rel="stylesheet" type="text/css" href="../_static/mermaid.css?v=dac09d8f" />
+    <script async="async" src="../_static/app.umd.js?v=6d6e615b"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="CLI" href="../reference/cli.html" />
+    <link rel="prev" title="Decode a spool again" href="decode-and-replay.html" />
+   
+  
+  
+  
+  <meta name="repository" content="hopcap">
+  <meta name="version" content="">
+  
+    <meta name="page_source_suffix" content=".md">
+  
+  
+  
+
+
+<style>
+  body {
+    
+  }
+
+  body.dark {
+    
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body:not(.light) {
+      
+    }
+  }
+</style>
+  </head>
+  
+    <body>
+  
+  <input type="checkbox" id="input-show-toc">
+  <input type="checkbox" id="input-show-localtoc">
+  <input type="checkbox" id="input-show-repotoc">
+
+  
+  <div class="search-area">
+    <form action="" method="get">
+      <input type="text" name="q" aria-labelledby="search-documentation" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="search" placeholder="Search"/>
+      <button class="icon"></button>
+    </form>
+  </div>
+  
+
+  <header>
+    <div id="left">
+      <label id="show-sidebar" class="icon" for="input-show-toc" title="Show/hide index"></label>
+    </div>
+    <div id="right">
+      <span>
+        <a id="logo-org" href="https://developer.analog.com/" aria-label="Analog Devices Inc. landing page"></a>
+        <div class="vertical-divider"></div>
+        
+        <label id="show-repotoc" for="input-show-repotoc" title="Show/hide docs">Documentation</label>
+        
+        <a id="logo" href="../index.html">
+          <div>hopcap</div>
+        </a>
+      </span>
+      <span class="reverse">
+        <label id="show-localtoc" class="icon" for="input-show-localtoc" title="Show/hide contents"></label>
+      </span>
+    </div>
+  </header>
+
+
+  <div class="repotoc-tree overlay">
+    <root/>
+
+  </div>
+    <div class="localtoc">
+      <div class="tocwrapper">
+        <div class="header localtoc-header">
+          <a id="scroll-up" href="#top-anchor" title="Back to top"></a>
+        </div>
+        <nav>
+          <ul>
+<li><a class="reference internal" href="#">Measure the Talise hop settle time</a><ul>
+<li><a class="reference internal" href="#why-a-fixed-reference-is-needed">Why a fixed reference is needed</a></li>
+<li><a class="reference internal" href="#cable-a-reference-into-chip-a-rx1">1. Cable a reference into chip A RX1</a></li>
+<li><a class="reference internal" href="#choose-the-reference-frequency-with-the-plan">2. Choose the reference frequency with the plan</a></li>
+<li><a class="reference internal" href="#run-the-plan">3. Run the plan</a></li>
+<li><a class="reference internal" href="#analyse">4. Analyse</a><ul>
+<li><a class="reference internal" href="#what-the-numbers-are-relative-to">What the numbers are relative to</a></li>
+<li><a class="reference internal" href="#when-a-hop-is-not-measured">When a hop is not measured</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </nav>
+      </div>
+    </div>
+
+  
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+    <a id="no-logo" href="../index.html">
+      hopcap
+    </a><input id="input-switch-toc" type="checkbox">
+<label id="show-repotoc" for="input-switch-toc">
+All content
+</label>
+<label id="show-toc" for="input-switch-toc">
+Content on this topic
+</label>
+<div class="repotoc-tree">
+  <root/>
+
+</div>
+<div class="toc-tree">
+  <p class="caption" role="heading">
+  <span class="caption-text">The example</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../example.html">The example: hard-timed FHM hop, settled and gated capture, hop frequency in Context</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Tutorials</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/dry-run.html">Compile a plan offline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/first-hardware-run.html">First hardware run</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">How-to</span>
+</p>
+
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="build.html">Build the bitstream and boot set</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reproduce-hardware-results.html">Reproduce the hardware results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tron-nemo-runbook.html">tron / nemo runbook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="adrv9361-lablp.html">Run on the ADRV9361-Z7035 (lablp)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="decode-and-replay.html">Decode a spool again</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Measure the Talise hop settle time</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reference</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">CLI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/hopctrl-registers.html"><code class="docutils literal notranslate"><span class="pre">vrt49_fhm_hop_ctrl</span></code> registers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/manifest-schema.html"><code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> (hopcap-manifest/v1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/requirements-traceability.html">DataX radar-tracking requirements this example exercises</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Explanation</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/fhm-pipeline.html">The Talise FHM pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/pps.html">Tick’s 1PPS: external with a Corundum fallback</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explanation/loss-accounting.html">Loss accounting</a></li>
+</ul>
+
+<p class="caption" role="heading">
+  <span class="caption-text">Reports</span>
+</p>
+
+<ul>
+<li class="toctree-l1"><input class="toctree-collapse" type="checkbox" name="toctree-collapse-1" id="toctree-collapse-1"/><div class="collapse"><a class="reference internal" href="../reports/index.html">Reports</a><label for="toctree-collapse-1"><div class="icon"></div></label></div><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-10-23-tron-first-run.html">tron first composite run — 2026-10-23</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-10-25-tron-vrt-timestamps.html">Real VRT timestamps on tron — 2026-10-25</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-11-26-lablp-hop-timing.html">ADRV9361-Z7035 hops land on their Tick timestamps — 2026-11-26</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reports/2026-11-30-lablp-vrt-timestamps.html">ADRV9361-Z7035 VRT timestamps are sample-exact in every gated window — 2026-11-30</a></li>
+</ul>
+</li>
+</ul>
+
+
+</div>
+        </div>
+      </div>
+
+  <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper" id="top-anchor">
+          <div class="body-header">
+  <nav class="breadcrumb empty"><ol></ol></nav>
+</div>
+          <div class="body" role="main">
+            
+  <section id="measure-the-talise-hop-settle-time">
+<h1>Measure the Talise hop settle time<a class="headerlink" href="#measure-the-talise-hop-settle-time" title="Link to this heading"></a></h1>
+<p>A plan’s <code class="docutils literal notranslate"><span class="pre">settle_us</span></code> is the delay the hop controller waits after each FHM edge before it opens
+the capture. This page measures how long the Talise LO actually takes to settle, so that number
+can replace the configured one (datax_sdk_sdr#9, REQ-TEST-031).</p>
+<div class="warning admonition">
+<p class="admonition-title">Status</p>
+<p>The analysis is implemented and tested on synthetic signals. No hardware measurement has been
+made yet: tron has no RF reference cabled.</p>
+</div>
+<section id="why-a-fixed-reference-is-needed">
+<h2>Why a fixed reference is needed<a class="headerlink" href="#why-a-fixed-reference-is-needed" title="Link to this heading"></a></h2>
+<p>Talise’s TX and RX share one RF PLL. A TX tone leaking into RX moves with the LO, so it hides the
+LO’s settling, and an internal loopback skips the LO entirely. The measurement needs an RF tone
+that does <strong>not</strong> hop. Then, after each hop, the tone appears at the baseband offset
+<code class="docutils literal notranslate"><span class="pre">f_ref</span> <span class="pre">-</span> <span class="pre">f_LO</span></code>, and the LO’s settling shows up as a frequency and phase transient of that tone.</p>
+</section>
+<section id="cable-a-reference-into-chip-a-rx1">
+<span id="1-cable-a-reference-into-chip-a-rx1"></span><h2>1. Cable a reference into chip A RX1<a class="headerlink" href="#cable-a-reference-into-chip-a-rx1" title="Link to this heading"></a></h2>
+<p>Pick one of these setups:</p>
+<ul class="simple">
+<li><p><strong>Chip B, fixed LO (no new equipment).</strong> On the ZU11EG, set chip B’s TX LO to a fixed frequency
+and transmit a CW tone (DDS) into chip A’s RX1 through an SMA cable with <strong>30-40 dB of
+attenuation</strong>. Only chip A hops, because hopcap drives Talise A’s FHM GPIO.</p></li>
+<li><p><strong>Bench signal generator</strong> into chip A’s RX1, at a level that keeps the ADC well below full
+scale.</p></li>
+</ul>
+<p>Use a manual RX gain so that AGC does not move during the capture.</p>
+</section>
+<section id="choose-the-reference-frequency-with-the-plan">
+<span id="2-choose-the-reference-frequency-with-the-plan"></span><h2>2. Choose the reference frequency with the plan<a class="headerlink" href="#choose-the-reference-frequency-with-the-plan" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">examples/plans/settle-measure.json</span></code> hops 2420, 2440, 2460 and 2480 MHz. It uses <code class="docutils literal notranslate"><span class="pre">settle_us:</span> <span class="pre">0</span></code>,
+a 2 ms capture (491,520 samples at 245.76 MSPS) and the 200 ms period of the <code class="docutils literal notranslate"><span class="pre">-slow</span></code> plan, which
+is above tron’s host staging floor.</p>
+<p>Edge 0 is the priming hop. It commits <code class="docutils literal notranslate"><span class="pre">fhmInitFrequency</span></code>, 2450 MHz. A reference at exactly
+2450 MHz would land at DC on that hop, where LO leakage, DC correction and the I/Q image all sit,
+so the analysis refuses it (<code class="docutils literal notranslate"><span class="pre">tone_near_dc</span></code>). Use <strong>2452.5 MHz</strong>. Each LO then sees the tone at:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>LO (MHz)</p></th>
+<th class="head"><p>Offset (MHz)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2450 (priming)</p></td>
+<td><p>+2.5</p></td>
+</tr>
+<tr class="row-odd"><td><p>2420</p></td>
+<td><p>+32.5</p></td>
+</tr>
+<tr class="row-even"><td><p>2440</p></td>
+<td><p>+12.5</p></td>
+</tr>
+<tr class="row-odd"><td><p>2460</p></td>
+<td><p>-7.5</p></td>
+</tr>
+<tr class="row-even"><td><p>2480</p></td>
+<td><p>-27.5</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>All of these are inside the default usable band, +/-0.8 x fs/2 = +/-98.3 MHz.</p>
+<p>If you change the plan, keep every LO, including the priming one, at least 1 MHz from the
+reference (<code class="docutils literal notranslate"><span class="pre">dc_guard_hz</span></code>) and inside that band.</p>
+</section>
+<section id="run-the-plan">
+<span id="3-run-the-plan"></span><h2>3. Run the plan<a class="headerlink" href="#run-the-plan" title="Link to this heading"></a></h2>
+<p>Run it the usual way (see the <a class="reference internal" href="tron-nemo-runbook.html"><span class="std std-doc">runbook</span></a>), passing
+<code class="docutils literal notranslate"><span class="pre">--plan</span> <span class="pre">examples/plans/settle-measure.json</span></code>. Repeat the run a few times. The analysis takes
+several run directories and reports one summary over all of them.</p>
+</section>
+<section id="analyse">
+<span id="4-analyse"></span><h2>4. Analyse<a class="headerlink" href="#analyse" title="Link to this heading"></a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>hopcap<span class="w"> </span>settle<span class="w"> </span>out/settle-1<span class="w"> </span>out/settle-2<span class="w"> </span>out/settle-3<span class="w"> </span>--ref-hz<span class="w"> </span><span class="m">2452500000</span>
+hopcap<span class="w"> </span>settle<span class="w"> </span>out/settle-1<span class="w"> </span>--ref-hz<span class="w"> </span><span class="m">2452500000</span><span class="w"> </span>--tol-hz<span class="w"> </span><span class="m">1000</span><span class="w"> </span>--json<span class="w"> </span>&gt;<span class="w"> </span>settle.json
+</pre></div>
+</div>
+<p>For each hop, <code class="docutils literal notranslate"><span class="pre">hopcap.settle</span></code> does the following:</p>
+<ol class="arabic simple">
+<li><p>Finds the tone in the last quarter of the capture (<code class="docutils literal notranslate"><span class="pre">--tail-fraction</span></code>) and estimates its SNR.
+The search is +/-200 kHz around the expected offset, and the SNR is tone power over noise
+power across the full sample rate.</p></li>
+<li><p>Mixes the tone to 0 Hz and low-passes it with a boxcar of <code class="docutils literal notranslate"><span class="pre">--window</span></code> samples (default 256).
+It then averages the lag-1 phase difference over another window, which gives the
+instantaneous frequency. The two boxcars blur over 2 x window samples, so the <strong>time
+resolution is about 2 us</strong> at the default (<code class="docutils literal notranslate"><span class="pre">resolution_s</span></code> in the JSON).</p></li>
+<li><p><strong>Settle</strong>: the first time after which the frequency stays within <code class="docutils literal notranslate"><span class="pre">--tol-hz</span></code> (default 1 kHz)
+of its final value. The final value is the median over the tail. Every tail sample must
+itself be within tolerance, and the settle point is searched only before the tail, so a
+late excursion is refused (<code class="docutils literal notranslate"><span class="pre">unsettled_in_tail</span></code>) rather than reported as a long settle.
+A transient that rings back through the band settles after its last excursion, not at its
+first entry.</p></li>
+<li><p><strong>Phase settle</strong>: the same test on the unwrapped phase, measured against a straight line
+fitted to the tail, with tolerance <code class="docutils literal notranslate"><span class="pre">--phase-tol-deg</span></code> (default 5 degrees).</p></li>
+</ol>
+<p>Early in a large transient the tone can be more than about fs/window (about 1 MHz at the
+default) away from where the filter looks. The estimate there is meaningless, but this can
+only delay the reported settle, never shorten it.</p>
+<p>Each non-priming hop ends up in one of three classes:</p>
+<ul class="simple">
+<li><p><strong>measured</strong>: these are the only hops in the median and maximum, both overall and per LO step.</p></li>
+<li><p><strong>censored</strong> (<code class="docutils literal notranslate"><span class="pre">settled_at_first_sample</span></code>): already settled within the first 2 x window samples.
+The value only says the hop settled before the gate opened, so it is counted (<code class="docutils literal notranslate"><span class="pre">n_censored</span></code>)
+and excluded from the statistics. Excluding these biases the median high, never low.</p></li>
+<li><p><strong>refused</strong> (<code class="docutils literal notranslate"><span class="pre">ok:</span> <span class="pre">false</span></code>): counted in <code class="docutils literal notranslate"><span class="pre">n_refused</span></code> and <code class="docutils literal notranslate"><span class="pre">by_reason</span></code>. A refused hop may have
+settled later than any measured one, so when any hop is refused each <code class="docutils literal notranslate"><span class="pre">max</span></code> carries
+<code class="docutils literal notranslate"><span class="pre">max_is_lower_bound:</span> <span class="pre">true</span></code>, the table says “(lower bound)”, and <code class="docutils literal notranslate"><span class="pre">hopcap</span> <span class="pre">settle</span></code> exits 1.</p></li>
+</ul>
+<p>The priming hop is reported separately, because its VRT-vs-Tick spacing already shows an
+unexplained 62.8 us excess (see <code class="docutils literal notranslate"><span class="pre">STATUS.md</span></code>).</p>
+<p>Below about 35-40 dB per-sample SNR at 245.76 MSPS, the default window and tolerance refuse
+hops as <code class="docutils literal notranslate"><span class="pre">estimate_too_noisy</span></code>. Raise the reference level, <code class="docutils literal notranslate"><span class="pre">--window</span></code> or <code class="docutils literal notranslate"><span class="pre">--tol-hz</span></code>.</p>
+<section id="what-the-numbers-are-relative-to">
+<h3>What the numbers are relative to<a class="headerlink" href="#what-the-numbers-are-relative-to" title="Link to this heading"></a></h3>
+<p>Times count from the <strong>first captured sample of the hop</strong>, not from the Tick edge. With
+<code class="docutils literal notranslate"><span class="pre">settle_ticks</span> <span class="pre">=</span> <span class="pre">0</span></code>, the controller still drains the framer pipe and publishes the Context packet
+before it opens the gate. No register records that latency, and Tick and VRT time are not mapped
+onto each other. <code class="docutils literal notranslate"><span class="pre">open_after_edge_min_s</span></code> (<code class="docutils literal notranslate"><span class="pre">settle_ticks</span> <span class="pre">/</span> <span class="pre">tick_hz</span></code>) is therefore only a lower
+bound on the open delay.</p>
+<p>A hop flagged <code class="docutils literal notranslate"><span class="pre">settled_at_first_sample</span></code> had already settled when the gate opened. For that hop,
+the settle time from the edge is bounded only by the unmeasured open latency, which is why it is
+censored from the statistics.</p>
+</section>
+<section id="when-a-hop-is-not-measured">
+<h3>When a hop is not measured<a class="headerlink" href="#when-a-hop-is-not-measured" title="Link to this heading"></a></h3>
+<p>The analysis never guesses. It reports <code class="docutils literal notranslate"><span class="pre">ok:</span> <span class="pre">false</span></code> with a reason in these cases:</p>
+<ul class="simple">
+<li><p>the hop’s disposition is not <code class="docutils literal notranslate"><span class="pre">ok</span></code> (the manifest reasons are carried over);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tone_out_of_band</span></code> or <code class="docutils literal notranslate"><span class="pre">tone_near_dc</span></code> (<code class="docutils literal notranslate"><span class="pre">--band-fraction</span></code>, default 0.8 of fs/2;
+<code class="docutils literal notranslate"><span class="pre">--dc-guard-hz</span></code>, default 1 MHz);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tone_not_detected</span></code> (SNR below <code class="docutils literal notranslate"><span class="pre">--min-snr-db</span></code>, default 10 dB, within <code class="docutils literal notranslate"><span class="pre">--search-hz</span></code>, default
+200 kHz). If a tone sits at the mirrored offset, the reason says so; try <code class="docutils literal notranslate"><span class="pre">--conjugate</span></code> for a
+swapped I/Q;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">estimate_too_noisy</span></code> (tail frequency noise above 0.2 x tol): raise <code class="docutils literal notranslate"><span class="pre">--window</span></code>, the reference
+level, or the tolerance;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tail_not_settled</span></code>: the tail’s two halves differ by more than tol/4, so the capture is too
+short for the transient;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">unsettled_in_tail</span></code> or <code class="docutils literal notranslate"><span class="pre">phase_unsettled_in_tail</span></code>: a tail sample is outside tolerance.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">hopcap</span> <span class="pre">settle</span></code> exits 1 if any non-priming hop is refused or none is ok, and exits 2 on bad
+arguments, for example <code class="docutils literal notranslate"><span class="pre">--window</span> <span class="pre">0</span></code>.</p>
+</section>
+</section>
+</section>
+
+
+          </div>
+              <div class="related">
+                &nbsp;
+    <a href="decode-and-replay.html" title="Previous document (Alt+Shift+LeftArrow)" class="prev">Decode a spool again</a>
+    <a href="../reference/cli.html" title="Next document (Alt+Shift+RightArrow)" class="next">CLI</a>
+              </div>
+          
+        </div>
+      </div>
+  </div>
+
+  <label id="cancel-area-show-toc" for="input-show-toc"></label>
+  <label id="cancel-area-show-localtoc" for="input-show-localtoc"></label>
+    <footer>
+      &#169;
+      
+      |
+      Made with <a href="https://www.sphinx-doc.org/">Sphinx</a>
+      &amp; <a href="https://github.com/analogdevicesinc/doctools">Doctools</a>
+      
+    </footer>
+  </body>
+</html>
